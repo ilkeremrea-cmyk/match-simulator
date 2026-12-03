@@ -50,6 +50,9 @@ img.b{border:0;border-radius:0;object-fit:contain;background:none}
 .ex-off .ex{display:none}
 .rnd{display:flex;align-items:center;gap:8px}
 .rnd select{background:var(--chip);color:var(--tx);border:0;border-radius:999px;padding:9px 12px;font:inherit;font-size:14px;font-weight:600}
+ .rbox{position:relative;display:inline-flex;align-items:center;gap:8px;background:#1b242c;border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:136px;justify-content:space-between;font-size:15px;font-weight:700;color:var(--tx)}
+.rbox select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.rbox i{font-style:normal;color:var(--mut);font-size:13px}
 .g{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:12px;border-top:1px solid var(--line)}
 .side{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;min-width:0}
 .side.a{justify-content:flex-end;text-align:right;flex-direction:row-reverse}
@@ -353,7 +356,7 @@ function gen(){var a=teams.map(function(t){return t.id});F=[];GM={};R=0;if(a.len
  F.forEach(function(g,r){g.forEach(function(p){p.id=p.h+"_"+p.a;p.r=r;GM[p.id]=p})});R=F.length;if(rd>R-1)rd=Math.max(0,R-1)}
 function reindex(){TM={};teams.forEach(function(t){TM[t.id]=t});gen()}
 function done(r){return F[r].every(function(g){return res[g.id]})}
-reindex();rd=0;while(rd<R-1&&done(rd))rd++;
+reindex();rd=0;
  var savedState=ld("el2627state",null);if(savedState){if(savedState.tab)tab=savedState.tab;if(savedState.mv&&GM[savedState.mv])mv=savedState.mv;if(savedState.mt)mt=savedState.mt;if(savedState.cmpv!==undefined)cmpv=savedState.cmpv;if(savedState.lst)lst=savedState.lst}
 function badge(id){var t=TM[id];return logos[id]?'<img class="b" src="'+logos[id]+'" alt="'+esc(t.code)+'">':'<span class="b" style="background:'+t.color+'">'+esc(t.code)+'</span>'}
 function standings(){var S={};teams.forEach(function(t){S[t.id]={i:t.id,p:0,w:0,l:0,pf:0,pa:0,seq:[]}});
@@ -374,7 +377,7 @@ function standings(){var S={};teams.forEach(function(t){S[t.id]={i:t.id,p:0,w:0,
  return A}
 function legend(){return '<details class="lgd'+(lgOpen?'':' x')+'"'+(lgOpen?' open':'')+'><summary>Rules and legend</summary><div class="lgi"><p><i style="background:var(--ok)"></i>Playoffs</p><p><i style="background:var(--ok2)"></i>Qualification Playoffs</p><p class="tb">If teams are tied the following rules break the tie: Head-to-head (victories, game point difference), then overall point difference.</p><dl><dt>W-L</dt><dd>Wins, losses</dd><dt>PCT</dt><dd>Win percentage</dd><dt>STR</dt><dd>Current streak</dd></dl></div></details>'}
 var view="short",menuOpen=false;
-function saveState(){sv("el2627state",{tab:tab,mv:mv,mt:mt,cmpv:cmpv,lst:lst})}
+function saveState(){sv("el2627state",{tab:tab,mv:mv,mt:mt,cmpv:cmpv,lst:lst,rd:rd})}
 function formCells(s){var q=s.seq.slice(-5),h='';for(var k=0;k<5;k++)h+=q[k]?'<i class="'+q[k]+'">'+q[k]+'</i>':'<i class="n"></i>';return '<div class="fm">'+h+'<i class="n"></i></div>'}
 function cg(m){return '<colgroup><col class="cw-rk"><col>'+(m=="short"?'<col class="cw-a"><col class="cw-b"><col class="cw-c">':m=="full"?'<col class="cw-n"><col class="cw-n"><col class="cw-n"><col class="cw-p"><col class="cw-d"><col class="cw-c">':'<col class="cw-f"><col class="cw-c">')+'</colgroup>'}
 function viewStand(hl){var S=standings(),M=S.length,m=view,
@@ -403,7 +406,7 @@ function card(r){var h='<div class="card gc"><div class="gh">Round '+(r+1)+'</di
 function viewGames(){if(!R)return '<div class="card"><p class="note">You need at least 2 teams for a schedule (Teams tab).</p></div>';
  if(!gt||!TM[gt])gt=teams[0].id;
  var h='<div class="fb">'+[["date","By date"],["round","By round"],["team","By team"]].map(function(o){return '<button class="chip'+(gm==o[0]?' on':'')+'" data-gm="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
- if(gm=="round"){h+='<div class="rc"><select id="rs" class="sel" aria-label="Round">';
+ if(gm=="round"){h+='<div class="rc"><label class="rbox"><span>Round '+(rd+1)+(done(rd)?' ✓':'')+'</span><i>▾</i><select id="rs" class="sel" aria-label="Round">';
   for(var r=0;r<R;r++)h+='<option value="'+r+'"'+(r==rd?' selected':'')+'>Round '+(r+1)+(done(r)?' ✓':'')+'</option>';
   h+='</select><span class="sp"></span><button class="chip act" data-a="simr">Simulate round</button><button class="chip" data-a="clr">Reset round</button></div>'+card(rd)}
  else if(gm=="date"){var s0=Math.max(0,rd-1),e=Math.min(R,s0+dcount);for(var q=s0;q<e;q++)h+=card(q);if(e<R)h+='<button class="chip more" data-a="more">Show more</button>'}
@@ -716,7 +719,7 @@ document.addEventListener("keydown",function(e){var t=e.target;
  if(e.key=="Escape"&&mv){mv=null;draw();return}
  if(e.key=="Enter"&&(t.id=="s0"||t.id=="s1")){e.preventDefault();saveSheet()}
  else if((e.key=="Enter"||e.key==" ")&&t.dataset&&t.dataset.mv){e.preventDefault();mv=t.dataset.mv;mt="details";draw();scrollTo(0,0)}});
- var savedState=ld("el2627state",null);if(savedState){if(savedState.tab)tab=savedState.tab;if(savedState.mv&&GM[savedState.mv])mv=savedState.mv;if(savedState.mt)mt=savedState.mt;if(savedState.cmpv!==undefined)cmpv=savedState.cmpv;if(savedState.lst)lst=savedState.lst}
+ var savedState=ld("el2627state",null);if(savedState){if(savedState.tab)tab=savedState.tab;if(savedState.mv&&GM[savedState.mv])mv=savedState.mv;if(savedState.mt)mt=savedState.mt;if(savedState.cmpv!==undefined)cmpv=savedState.cmpv;if(savedState.lst)lst=savedState.lst;if(typeof savedState.rd=="number")rd=Math.max(0,Math.min(Math.max(0,R-1),savedState.rd))}
 draw();
 (function(){if(typeof claude==="undefined"||!claude.use)return;
  Promise.all([claude.use("db"),claude.use("user")]).then(function(a){dbx=a[0];var u=a[1];if(!dbx||!u)return;return u.id().then(function(id){uid=id;syncOn=true;return pull()})}).catch(function(){});
