@@ -390,7 +390,7 @@ function standings(){var S={};teams.forEach(function(t){S[t.id]={i:t.id,p:0,w:0,
 function legend(){return '<details class="lgd'+(lgOpen?'':' x')+'"'+(lgOpen?' open':'')+'><summary>Rules and legend</summary><div class="lgi"><p><i style="background:var(--ok)"></i>Playoffs</p><p><i style="background:var(--ok2)"></i>Qualification Playoffs</p><p class="tb">If teams are tied the following rules break the tie: Head-to-head (victories, game point difference), then overall point difference.</p><dl><dt>W-L</dt><dd>Wins, losses</dd><dt>PCT</dt><dd>Win percentage</dd><dt>STR</dt><dd>Current streak</dd></dl></div></details>'}
 var view="short",menuOpen=false;
 function saveState(){sv("el2627state",{tab:tab,mv:mv,mt:mt,cmpv:cmpv,lst:lst,rd:rd})}
-function formCells(s){var q=s.seq.slice(-5),h='';for(var k=0;k<5;k++)h+=q[k]?'<i class="'+q[k]+'">'+q[k]+'</i>':'<i class="n"></i>';return '<div class="fm">'+h+'<i class="n"></i></div>'}
+function formCells(s){var q=s.seq.slice(-5),h='';for(var k=0;k<5;k++)h+=q[k]?'<i class="'+q[k]+'">'+q[k]+'</i>':'<i class="n"></i>';return '<div class="fm">'+h+'</div>'}
 function cg(m){return '<colgroup><col class="cw-rk"><col>'+(m=="short"?'<col class="cw-a"><col class="cw-b"><col class="cw-c">':m=="full"?'<col class="cw-n"><col class="cw-n"><col class="cw-n"><col class="cw-p"><col class="cw-d"><col class="cw-c">':'<col class="cw-f"><col class="cw-c">')+'</colgroup>'}
 function viewStand(hl){var S=standings(),M=S.length,m=view,
  H={short:['W-L','PCT','STR'],full:['P','W','L','PCT','Diff','STR'],form:['Last 5','STR']}[m],h='<div class="card"><div class="bar">';
