@@ -50,8 +50,8 @@ img.b{border:0;border-radius:0;object-fit:contain;background:none}
 .ex-off .ex{display:none}
 .rnd{display:flex;align-items:center;gap:8px}
 .rnd select{background:var(--chip);color:var(--tx);border:0;border-radius:999px;padding:9px 12px;font:inherit;font-size:14px;font-weight:600}
- .rbox{position:relative;display:inline-flex;flex:0 0 auto;align-items:center;gap:8px;background:#1b242c;border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:136px;justify-content:space-between;font-size:15px;font-weight:700;color:var(--tx)}
-.rbox select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.rbox{position:relative;display:inline-flex;flex:0 0 auto;align-items:center;gap:8px;background:#1b242c;border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-width:136px;justify-content:space-between;font-size:15px;font-weight:700;color:var(--tx)}
+.rbox select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;z-index:2}
 .rbox i{font-style:normal;color:var(--mut);font-size:13px}
 .g{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:12px;border-top:1px solid var(--line)}
 .side{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;min-width:0}
@@ -406,7 +406,7 @@ function card(r){var h='<div class="card gc"><div class="gh">Round '+(r+1)+'</di
 function viewGames(){if(!R)return '<div class="card"><p class="note">You need at least 2 teams for a schedule (Teams tab).</p></div>';
  if(!gt||!TM[gt])gt=teams[0].id;
  var h='<div class="fb">'+[["date","By date"],["round","By round"],["team","By team"]].map(function(o){return '<button class="chip'+(gm==o[0]?' on':'')+'" data-gm="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
- if(gm=="round"){h+='<div class="rc"><label class="rbox"><span>Round '+(rd+1)+(done(rd)?' ✓':'')+'</span><i>▾</i><select id="rs" class="sel" aria-label="Round">';for(var r=0;r<R;r++)h+='<option value="'+r+'"'+(r==rd?' selected':'')+'>Round '+(r+1)+(done(r)?' ✓':'')+'</option>';h+='</select></label><span class="sp"></span><button class="chip act" data-a="simr">Simulate round</button><button class="chip" data-a="clr">Reset round</button></div>'+card(rd)}
+ if(gm=="round"){h+='<div class="rc"><div class="rbox"><span>Round '+(rd+1)+(done(rd)?' ✓':'')+'</span><i>▾</i><select id="rs" class="sel" aria-label="Round">';for(var r=0;r<R;r++)h+='<option value="'+r+'"'+(r==rd?' selected':'')+'>Round '+(r+1)+(done(r)?' ✓':'')+'</option>';h+='</select></div><span class="sp"></span><button class="chip act" data-a="simr">Simulate round</button><button class="chip" data-a="clr">Reset round</button></div>'+card(rd)}
   for(var r=0;r<R;r++)h+='<option value="'+r+'"'+(r==rd?' selected':'')+'>Round '+(r+1)+(done(r)?' ✓':'')+'</option>';
   h+='</select><span class="sp"></span><button class="chip act" data-a="simr">Simulate round</button><button class="chip" data-a="clr">Reset round</button></div>'+card(rd)}
  else if(gm=="date"){var s0=Math.max(0,rd-1),e=Math.min(R,s0+dcount);for(var q=s0;q<e;q++)h+=card(q);if(e<R)h+='<button class="chip more" data-a="more">Show more</button>'}
