@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -627,8 +627,6 @@ function viewBox(g,d){var seg=[[0,badge(g.h)],[1,badge(g.h)+'<b>+</b>'+badge(g.a
  var C=bd?BC:[BC[0],BC[2],BC[3],BC[4]],N=C.length,
  h='<div class="seg"><i class="seg-pill" style="--i:'+bx+'"></i>'+seg+'</div><div class="card gc"><label class="dv"><span>Detailed view</span><input type="checkbox" class="sw" data-bd="1"'+(bd?' checked':'')+'></label><div class="bxs"><div class="bxt'+(bd?' wide':'')+'" style="--n:'+N+'"><div class="bxr bxh"><div class="bxn"><span class="lg">Legend</span></div>'+C.map(function(c,ci){var on=bsk==c[1];return '<button class="bxc'+(on?' hi':'')+nwc(c[1])+'" style="--k:'+ci+'" data-bs="'+c[1]+'">'+c[0]+(on?(bsd<0?' ▾':' ▴'):'')+'</button>'}).join('')+'</div>';
  rows.forEach(function(o){var p=o.p;h+='<div class="bxr'+(p.starter?' stt':'')+'" data-fk="bx-'+o.t+'-'+esc(p.n)+'" data-fid="bx-'+o.t+'-'+esc(p.n)+'"><div class="bxn"><div class="av2"><div class="av" style="background:'+TM[o.t].color+'">'+p.no+'</div>'+(p.starter?'<i>S</i>':'')+'</div><div class="pn"><b>'+esc(p.n)+'</b><span>'+badge(o.t)+p.pos+'</span></div></div>'+C.map(function(c,ci){var on=bsk==c[1];return '<span class="'+(on?'hi':'')+nwc(c[1])+'" style="--k:'+ci+'">'+btxt(p,c[1])+'</span>'}).join('')+'</div>'});
- return h+'</div></div></div><p class="note">Player names are placeholders. Tap a column header to sort.</p>'}
- rows.forEach(function(o){var p=o.p;h+='<div class="bxr'+(p.starter?' stt':'')+'" data-fid="bx-'+o.t+'-'+esc(p.n)+'"><div class="bxn">'
  return h+'</div></div></div><p class="note">Player names are placeholders. Tap a column header to sort.</p>'}
 function viewMGames(g){var gs=[];F.forEach(function(rr){rr.forEach(function(p){if((p.h==g.h&&p.a==g.a)||(p.h==g.a&&p.a==g.h))gs.push(p)})});
  var h='<div class="gh2"><b>Head-to-head</b></div>'+gs.map(function(p){return '<div class="card gc"><div class="gh">Round '+(p.r+1)+'</div>'+row(p)+'</div>'}).join(''),pl=gs.filter(function(p){return res[p.id]});
