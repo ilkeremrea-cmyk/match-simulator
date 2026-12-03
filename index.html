@@ -418,7 +418,7 @@ function card(r){var h='<div class="card gc" data-fk="round-card"><div class="gh
 function viewGames(){if(!R)return '<div class="card"><p class="note">You need at least 2 teams for a schedule (Teams tab).</p></div>';
  if(!gt||!TM[gt])gt=teams[0].id;
  var h='<div class="fb">'+[["date","By date"],["round","By round"],["team","By team"]].map(function(o){return '<button class="chip'+(gm==o[0]?' on':'')+'" data-gm="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
- if(gm=="round"){h+='<div class="rc"><div class="rbox"><span>Round '+(rd+1)+(done(rd)?' ✓':'')+'</span><i>▾</i><select id="rs" class="sel" aria-label="Round">';for(var r=0;r<R;r++)h+='<option value="'+r+'"'+(r==rd?' selected':'')+'>Round '+(r+1)+(done(r)?' ✓':'')+'</option>';h+='</select></div><span class="sp"></span><button class="chip act" data-a="simr">Simulate round</button><button class="chip" data-a="clr">Reset round</button></div>'+card(rd)}
+ if(gm=="round"){var rOpts='';for(var r=0;r<R;r++)rOpts+='<button class="mi'+(r==rd?' on':'')+'" data-rs="'+r+'">Round '+(r+1)+(done(r)?' ✓':'')+'</button>';   h+='<div class="rc"><div class="mw"><button class="chip'+(menuOpen?' on':'')+'" data-m="1" aria-label="Select round" aria-expanded="'+menuOpen+'">Round '+(rd+1)+(done(rd)?' ✓':'')+' ▾</button>'+(menuOpen?'<div class="menu">'+rOpts+'</div>':'')+'</div><span class="sp"></span><button class="chip act" data-a="simr">Simulate round</button><button class="chip" data-a="clr">Reset round</button></div>'+card(rd)}
  else if(gm=="date"){var s0=Math.max(0,rd-1),e=Math.min(R,s0+dcount);for(var q=s0;q<e;q++)h+=card(q);if(e<R)h+='<button class="chip more" data-a="more">Show more</button>'}
  else{h+='<div class="rc"><div class="cbx"><span class="cbl0">Select team</span><div class="cbi">'+badge(gt)+'<input id="tq" type="text" autocomplete="off" role="combobox" aria-expanded="'+tOpen+'" aria-controls="tl" value="'+esc(tq!=null?tq:TM[gt].name)+'"></div>'+(tOpen?'<div class="cbl" id="tl" role="listbox">'+tlist()+'</div>':'')+'</div></div>';
   F.forEach(function(rr,r){rr.forEach(function(g){if(g.h==gt||g.a==gt)h+='<div class="card gc" data-fk="tg-'+g.id+'"><div class="gh">Round '+(r+1)+'</div>'+row(g)+'</div>'})})}
@@ -700,6 +700,8 @@ function loadFiles(inp){var fs=[].slice.call(inp.files),one=inp.dataset.lt,left=
   if(!id){miss.push(f.name);return}left++;readLogo(f,id,fin)});
  if(!left)fin()}
 document.addEventListener("click",function(e){var b=e.target.closest("button"),was=menuOpen;if(menuOpen&&!e.target.closest(".mw"))menuOpen=false;if(!b){var rw=e.target.closest("[data-mv]");if(rw){mv=rw.dataset.mv;mt="details";menuOpen=false;dir=1;adst="page";draw();scrollTo(0,0);return}if(e.target.classList.contains("ov")){edit=null;draw();return}if(was&&!menuOpen)draw();return}var d=b.dataset;
+ if(d.t)setDir(TABS,d.t,tab,"page");if(d.mt)setDir(MTS,d.mt,mt,"body");if(d.a=="back"){dir=-1;adst="page"}if(d.bx!==undefined)segFrom=bx;
+ if(d.t)tab=d.t;else if(d.m)menuOpen=!menuOpen;else if(d.v){view=d.v;menuOpen=false}else if(d.rs!==undefined){var fl=flipSnap();rd=+d.rs;menuOpen=false;draw();flipRun(fl);return}
  if(d.t)setDir(TABS,d.t,tab,"page");if(d.mt)setDir(MTS,d.mt,mt,"body");if(d.a=="back"){dir=-1;adst="page"}if(d.bx!==undefined)segFrom=bx;
  if(d.t)tab=d.t;else if(d.m)menuOpen=!menuOpen;else if(d.v){view=d.v;menuOpen=false}else if(d.f)flt=d.f;else if(d.r)rd=Math.max(0,Math.min(R-1,rd+ +d.r));
  else if(d.sim){sim(find(d.sim));saveR();edit=null}else if(d.del){delete res[d.del];saveR();edit=null}
