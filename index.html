@@ -71,6 +71,7 @@ img.b{border:0;border-radius:0;object-fit:contain;background:none}
 .f label{font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
 .te input[type=color]{width:100%;height:40px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--chip)}
 .mw{position:relative}
+.rc .menu{right:auto;left:0;max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:150px;border-radius:14px;overflow:hidden;background:#232b34;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .mi{display:block;width:100%;text-align:left;border:0;background:#232b34;color:#f4f7fa;font:inherit;font-size:17px;font-weight:600;padding:16px 20px;cursor:pointer}
 .mi.on{background:#10161a;color:#8b93ff}
@@ -701,7 +702,7 @@ function loadFiles(inp){var fs=[].slice.call(inp.files),one=inp.dataset.lt,left=
  if(!left)fin()}
 document.addEventListener("click",function(e){var b=e.target.closest("button"),was=menuOpen;if(menuOpen&&!e.target.closest(".mw"))menuOpen=false;if(!b){var rw=e.target.closest("[data-mv]");if(rw){mv=rw.dataset.mv;mt="details";menuOpen=false;dir=1;adst="page";draw();scrollTo(0,0);return}if(e.target.classList.contains("ov")){edit=null;draw();return}if(was&&!menuOpen)draw();return}var d=b.dataset;
  if(d.t)setDir(TABS,d.t,tab,"page");if(d.mt)setDir(MTS,d.mt,mt,"body");if(d.a=="back"){dir=-1;adst="page"}if(d.bx!==undefined)segFrom=bx;
- if(d.t)tab=d.t;else if(d.m)menuOpen=!menuOpen;else if(d.v){view=d.v;menuOpen=false}else if(d.rs!==undefined){var fl=flipSnap();rd=+d.rs;menuOpen=false;draw();flipRun(fl);return}
+ if(d.rs!==undefined){var fl=flipSnap();rd=+d.rs;menuOpen=false;draw();flipRun(fl);return}  else if(d.t)tab=d.t;else if(d.m)menuOpen=!menuOpen;else if(d.v){view=d.v;menuOpen=false}
  if(d.t)setDir(TABS,d.t,tab,"page");if(d.mt)setDir(MTS,d.mt,mt,"body");if(d.a=="back"){dir=-1;adst="page"}if(d.bx!==undefined)segFrom=bx;
  if(d.t)tab=d.t;else if(d.m)menuOpen=!menuOpen;else if(d.v){view=d.v;menuOpen=false}else if(d.f)flt=d.f;else if(d.r)rd=Math.max(0,Math.min(R-1,rd+ +d.r));
  else if(d.sim){sim(find(d.sim));saveR();edit=null}else if(d.del){delete res[d.del];saveR();edit=null}
