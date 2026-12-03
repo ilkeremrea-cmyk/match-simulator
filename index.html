@@ -354,7 +354,7 @@ function gen(){var a=teams.map(function(t){return t.id});F=[];GM={};R=0;if(a.len
 function reindex(){TM={};teams.forEach(function(t){TM[t.id]=t});gen()}
 function done(r){return F[r].every(function(g){return res[g.id]})}
 reindex();rd=0;while(rd<R-1&&done(rd))rd++;
- var savedState=ld("el2627state",null);if(savedState){if(savedState.tab)tab=savedState.tab;if(savedState.mv&&GM[savedState.mv])mv=savedState.mv;if(savedState.mt)mt=savedState.mt;if(savedState.cmpv!==undefined)cmpv=savedState.cmpv}
+ var savedState=ld("el2627state",null);if(savedState){if(savedState.tab)tab=savedState.tab;if(savedState.mv&&GM[savedState.mv])mv=savedState.mv;if(savedState.mt)mt=savedState.mt;if(savedState.cmpv!==undefined)cmpv=savedState.cmpv;if(savedState.lst)lst=savedState.lst}
 function badge(id){var t=TM[id];return logos[id]?'<img class="b" src="'+logos[id]+'" alt="'+esc(t.code)+'">':'<span class="b" style="background:'+t.color+'">'+esc(t.code)+'</span>'}
 function standings(){var S={};teams.forEach(function(t){S[t.id]={i:t.id,p:0,w:0,l:0,pf:0,pa:0,seq:[]}});
  F.forEach(function(rr){rr.forEach(function(g){var x=res[g.id];if(!x)return;
@@ -374,7 +374,7 @@ function standings(){var S={};teams.forEach(function(t){S[t.id]={i:t.id,p:0,w:0,
  return A}
 function legend(){return '<details class="lgd'+(lgOpen?'':' x')+'"'+(lgOpen?' open':'')+'><summary>Rules and legend</summary><div class="lgi"><p><i style="background:var(--ok)"></i>Playoffs</p><p><i style="background:var(--ok2)"></i>Qualification Playoffs</p><p class="tb">If teams are tied the following rules break the tie: Head-to-head (victories, game point difference), then overall point difference.</p><dl><dt>W-L</dt><dd>Wins, losses</dd><dt>PCT</dt><dd>Win percentage</dd><dt>STR</dt><dd>Current streak</dd></dl></div></details>'}
 var view="short",menuOpen=false;
- function saveState(){sv("el2627state",{tab:tab,mv:mv,mt:mt,cmpv:cmpv})}
+function saveState(){sv("el2627state",{tab:tab,mv:mv,mt:mt,cmpv:cmpv,lst:lst})}
 function formCells(s){var q=s.seq.slice(-5),h='';for(var k=0;k<5;k++)h+=q[k]?'<i class="'+q[k]+'">'+q[k]+'</i>':'<i class="n"></i>';return '<div class="fm">'+h+'<i class="n"></i></div>'}
 function cg(m){return '<colgroup><col class="cw-rk"><col>'+(m=="short"?'<col class="cw-a"><col class="cw-b"><col class="cw-c">':m=="full"?'<col class="cw-n"><col class="cw-n"><col class="cw-n"><col class="cw-p"><col class="cw-d"><col class="cw-c">':'<col class="cw-f"><col class="cw-c">')+'</colgroup>'}
 function viewStand(hl){var S=standings(),M=S.length,m=view,
