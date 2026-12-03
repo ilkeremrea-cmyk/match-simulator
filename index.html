@@ -414,14 +414,14 @@ var DICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 function row(g){var x=res[g.id],H=TM[g.h],A=TM[g.a],hw=x&&x[0]>x[1],aw=x&&x[1]>x[0];
  return '<div class="mr" role="button" tabindex="0" data-mv="'+g.id+'" aria-label="'+esc(H.name)+' - '+esc(A.name)+', details"><div class="mt"><span>R'+(g.r+1)+'</span><span>'+(x?'FT':'–')+'</span></div><div style="min-width:0"><div class="tl'+(x&&!hw?' lo':'')+'">'+badge(g.h)+'<em>'+esc(H.name)+'</em></div><div class="tl'+(x&&!aw?' lo':'')+'">'+badge(g.a)+'<em>'+esc(A.name)+'</em></div></div>'
  +(x?'<div class="ms"><div class="'+(hw?'':'lo')+'">'+x[0]+'</div><div class="'+(aw?'':'lo')+'">'+x[1]+'</div></div><div></div>':'<div></div><button class="bell" data-sim="'+g.id+'" aria-label="Simulate" title="Simulate">'+DICE+'</button>')+'</div>'}
-function card(r){var h='<div class="card gc"><div class="gh">Round '+(r+1)+'</div>';F[r].forEach(function(g){h+=row(g)});return h+'</div>'}
+function card(r){var h='<div class="card gc" data-fk="rd-'+r+'"><div class="gh">Round '+(r+1)+'</div>';F[r].forEach(function(g){h+=row(g)});return h+'</div>'}
 function viewGames(){if(!R)return '<div class="card"><p class="note">You need at least 2 teams for a schedule (Teams tab).</p></div>';
  if(!gt||!TM[gt])gt=teams[0].id;
  var h='<div class="fb">'+[["date","By date"],["round","By round"],["team","By team"]].map(function(o){return '<button class="chip'+(gm==o[0]?' on':'')+'" data-gm="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>';
  if(gm=="round"){h+='<div class="rc"><div class="rbox"><span>Round '+(rd+1)+(done(rd)?' ✓':'')+'</span><i>▾</i><select id="rs" class="sel" aria-label="Round">';for(var r=0;r<R;r++)h+='<option value="'+r+'"'+(r==rd?' selected':'')+'>Round '+(r+1)+(done(r)?' ✓':'')+'</option>';h+='</select></div><span class="sp"></span><button class="chip act" data-a="simr">Simulate round</button><button class="chip" data-a="clr">Reset round</button></div>'+card(rd)}
  else if(gm=="date"){var s0=Math.max(0,rd-1),e=Math.min(R,s0+dcount);for(var q=s0;q<e;q++)h+=card(q);if(e<R)h+='<button class="chip more" data-a="more">Show more</button>'}
  else{h+='<div class="rc"><div class="cbx"><span class="cbl0">Select team</span><div class="cbi">'+badge(gt)+'<input id="tq" type="text" autocomplete="off" role="combobox" aria-expanded="'+tOpen+'" aria-controls="tl" value="'+esc(tq!=null?tq:TM[gt].name)+'"></div>'+(tOpen?'<div class="cbl" id="tl" role="listbox">'+tlist()+'</div>':'')+'</div></div>';
-  F.forEach(function(rr,r){rr.forEach(function(g){if(g.h==gt||g.a==gt)h+='<div class="card gc"><div class="gh">Round '+(r+1)+'</div>'+row(g)+'</div>'})})}
+  F.forEach(function(rr,r){rr.forEach(function(g){if(g.h==gt||g.a==gt)h+='<div class="card gc" data-fk="tg-'+g.id+'"><div class="gh">Round '+(r+1)+'</div>'+row(g)+'</div>'})})}
  return h+'<p class="note">Tap a game to enter a score. The dice button quickly simulates a single game; simulations use the offense and defense ratings of each team.</p>'}
 function sheet(){if(!edit||!GM[edit])return '';var g=GM[edit],H=TM[g.h],A=TM[g.a],x=res[edit]||["",""];
  return '<div class="ov"><div class="sh" role="dialog" aria-modal="true" aria-label="Enter score"><div class="sht"><span>Round '+(g.r+1)+'</span><button class="chip" data-a="close">Close</button></div>'
@@ -512,8 +512,9 @@ function anim(){var dd=dir,sf=segFrom,lf=lsFrom;dir=0;segFrom=null;lsFrom=null;i
 var tq=null,tOpen=false,lastStat=null;
 function tfil(){var q=nk(tq||"");return teams.filter(function(t){return !q||nk(t.name).indexOf(q)>=0||nk(t.code).indexOf(q)>=0})}
 function tlist(){return tfil().map(function(t){return '<button class="cbo'+(t.id==gt?' on':'')+'" role="option" data-ts="'+t.id+'">'+badge(t.id)+esc(t.name)+'</button>'}).join('')||'<div class="cbn">No team found</div>'}
-function flipSnap(){if(RM||typeof document.querySelectorAll!="function")return null;var o={};[].forEach.call(document.querySelectorAll("[data-tid],[data-fid]"),function(r){o[(r.dataset.tid||r.dataset.fid)]=r.getBoundingClientRect().top});return o}
-function flipRun(o){if(!o||RM)return;[].forEach.call(document.querySelectorAll("[data-tid],[data-fid]"),function(r){var t=o[(r.dataset.tid||r.dataset.fid)];if(t==null)return;var dy=t-r.getBoundingClientRect().top;if(Math.abs(dy)>2&&r.animate)r.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:340,easing:"cubic-bezier(.22,.8,.3,1)"})})}
+function fkey(el){return el.dataset.tid||el.dataset.fid||el.dataset.mv||el.dataset.fk}
+function flipSnap(){if(RM||typeof document.querySelectorAll!="function")return null;var o={};[].forEach.call(document.querySelectorAll("[data-tid],[data-fid],[data-mv],[data-fk]"),function(r){var k=fkey(r);if(k!=null)o[k]=r.getBoundingClientRect().top});return o}
+function flipRun(o){if(!o||RM)return;[].forEach.call(document.querySelectorAll("[data-tid],[data-fid],[data-mv],[data-fk]"),function(r){var k=fkey(r),t=k!=null?o[k]:null;if(t==null)return;var dy=t-r.getBoundingClientRect().top;if(Math.abs(dy)>2&&r.animate)r.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:340,easing:"cubic-bezier(.22,.8,.3,1)"})})}
 function ringAnim(){var k=mv&&mt=="stats"?mv:null;if(k==null){lastStat=null;return}if(k===lastStat||RM)return;lastStat=k;
  [].forEach.call(document.querySelectorAll(".rr svg circle:nth-of-type(2)"),function(c){var f=c.getAttribute("stroke-dasharray");if(c.animate&&f)c.animate([{strokeDasharray:"0 138.2"},{strokeDasharray:f}],{duration:800,delay:80,easing:"cubic-bezier(.22,.8,.3,1)",fill:"backwards"})})}
 document.addEventListener("focusin",function(e){if(e.target&&e.target.id=="tq"&&!tOpen){tOpen=true;tq=null;draw()}});
@@ -537,10 +538,10 @@ function agg(){var P={},T={},perf=[];
    o.usg+=p.min?100*poss*40/(p.min*tposs):0;o.ortg+=poss>0?100*p.pts/poss:0;o.drtg+=drt-(p.stl*.6+p.blk*.4);
    perf.push({t:t,n:p.n,no:p.no,pos:p.pos,g:g,pts:p.pts,reb:p.reb,ast:p.ast,stl:p.stl,blk:p.blk,rt:r})})})});
  return{P:Object.keys(P).map(function(k){return P[k]}),T:T,perf:perf}}
-function lrow(t,n,no,pos,val,extra,mid){return '<div class="lr"'+(mid?' data-mv="'+mid+'" role="button" tabindex="0"':'')+'><span class="av" style="background:'+TM[t].color+'">'+(no||'')+'</span><div class="ln"><b>'+esc(n)+'</b><small>'+badge(t)+(pos||'')+(extra||'')+'</small></div>'+val+'</div>'}
-function trow(t,val){return '<div class="lr"><span class="tbq">'+badge(t)+'</span><div class="ln"><b>'+esc(TM[t].name)+'</b></div>'+val+'</div>'}
+function lrow(t,n,no,pos,val,extra,mid,fk){return '<div class="lr" data-fk="'+(fk||('s-'+t+'-'+esc(n)))+'"'+(mid?' data-mv="'+mid+'" role="button" tabindex="0"':'')+'><span class="av" style="background:'+TM[t].color+'">'+(no||'')+'</span><div class="ln"><b>'+esc(n)+'</b><small>'+badge(t)+(pos||'')+(extra||'')+'</small></div>'+val+'</div>'}
+function trow(t,val){return '<div class="lr" data-fk="st-'+t+'"><span class="tbq">'+badge(t)+'</span><div class="ln"><b>'+esc(TM[t].name)+'</b></div>'+val+'</div>'}
 function topList(title,key,arr,val,asc,fmt,mk){var n=seeAll[key]?10:3,a=arr.slice().sort(function(x,y){return asc?val(x)-val(y):val(y)-val(x)}).slice(0,n);
- return '<div class="card gc"><div class="lh"><b>'+title+'</b><button class="lnk" data-sa="'+key+'">'+(seeAll[key]?'Show less':'See all')+'</button></div>'+a.map(function(o){return mk(o,fmt(val(o),o))}).join('')+'</div>'}
+ return '<div class="card gc"><div class="lh"><b>'+title+'</b><button class="lnk" data-sa="'+key+'">'+(seeAll[key]?'Show less':'See all')+'</button></div>'+a.map(function(o,idx){return mk(o,fmt(val(o),o),idx)}).join('')+'</div>'}
 function viewLStats(){var ag=agg(),h='<div class="sgm2"><i class="sg2-pill" style="--i:'+["players","teams","perf"].indexOf(lst)+'"></i>'+[["players","PLAYERS"],["teams","TEAMS"],["perf","PERFORMANCES"]].map(function(o){return '<button class="sg2'+(lst==o[0]?' on':'')+'" data-ls="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div><div id="lsb">';
  if(!ag.P.length)return h+'<p class="note">No games played yet. Stats appear once scores are entered.</p></div>';
  var rt=function(v){return '<i class="rt2" style="background:'+rcol(v)+'">'+v.toFixed(2)+'</i>'},num=function(v){return '<span class="lv">'+v+'</span>'},one=function(v){return num(v.toFixed(1))};
@@ -561,7 +562,7 @@ function viewLStats(){var ag=agg(),h='<div class="sgm2"><i class="sg2-pill" styl
  else if(lst=="teams"){var T=Object.keys(ag.T).map(function(k){var o=ag.T[k];o.t=+k;return o}),tm=function(o,v){return trow(o.t,v)};
   [["Points per game","pf",0],["Points against","pa",1],["Rebounds","reb",0],["Assists","ast",0],["Steals","stl",0],["Blocks","blk",0]].forEach(function(c){h+=topList(c[0],"t-"+c[1],T,function(o){return o[c[1]]/o.gp},c[2],one,tm)});
   h+=topList("Win percentage","t-w",T,function(o){return o.w/o.gp*100},0,function(v){return num(v.toFixed(0)+'%')},tm)}
- else{var pf=function(o,v){var x=res[o.g.id];return lrow(o.t,o.n,o.no,o.pos,v,' · '+TM[o.g.h].code+' '+x[0]+'-'+x[1]+' '+TM[o.g.a].code,o.g.id)};
+ else{var pf=function(o,v,idx){var x=res[o.g.id];return lrow(o.t,o.n,o.no,o.pos,v,' · '+TM[o.g.h].code+' '+x[0]+'-'+x[1]+' '+TM[o.g.a].code,o.g.id,'pf-'+o.g.id+'-'+o.t+'-'+o.no+'-'+(idx||0))};
   h+=topList("Rating","f-rt",ag.perf,function(p){return p.rt},0,rt,pf);
   [["Points","pts"],["Rebounds","reb"],["Assists","ast"],["Steals","stl"],["Blocks","blk"]].forEach(function(c){h+=topList(c[0],"f-"+c[1],ag.perf,function(p){return p[c[1]]},0,num,pf)})}
  return h+'</div><p class="note">Player names are placeholders; stats are aggregated from played games.</p>'}
