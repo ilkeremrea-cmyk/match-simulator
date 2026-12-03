@@ -716,6 +716,7 @@ document.addEventListener("keydown",function(e){var t=e.target;
  if(e.key=="Escape"&&mv){mv=null;draw();return}
  if(e.key=="Enter"&&(t.id=="s0"||t.id=="s1")){e.preventDefault();saveSheet()}
  else if((e.key=="Enter"||e.key==" ")&&t.dataset&&t.dataset.mv){e.preventDefault();mv=t.dataset.mv;mt="details";draw();scrollTo(0,0)}});
+ var savedState=ld("el2627state",null);if(savedState){if(savedState.tab)tab=savedState.tab;if(savedState.mv&&GM[savedState.mv])mv=savedState.mv;if(savedState.mt)mt=savedState.mt;if(savedState.cmpv!==undefined)cmpv=savedState.cmpv;if(savedState.lst)lst=savedState.lst}
 draw();
 (function(){if(typeof claude==="undefined"||!claude.use)return;
  Promise.all([claude.use("db"),claude.use("user")]).then(function(a){dbx=a[0];var u=a[1];if(!dbx||!u)return;return u.id().then(function(id){uid=id;syncOn=true;return pull()})}).catch(function(){});
