@@ -111,6 +111,20 @@ td.tm{white-space:nowrap}
 .se{color:var(--bad);min-height:20px;margin:6px 0;font-size:14px;font-weight:600}
 .sa{display:flex;gap:8px;flex-wrap:wrap}
 @media(min-width:640px){.ov{align-items:center}.sh{border-radius:24px}}
+.bxr[data-pidx]{cursor:pointer;-webkit-tap-highlight-color:transparent}.bxr[data-pidx]:hover{background:rgba(255,255,255,.04)}
+.psh{max-width:560px;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:90dvh;overflow-y:auto}
+.ptop{display:flex;align-items:center;gap:12px}.pavw{position:relative;flex:none}.pavw .av{width:52px;height:52px;font-size:16px}
+.pavw .b{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;font-size:7px;border-width:2px}
+.pmeta{flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pmeta b{font-size:20px;font-weight:700}
+.pstar{width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--tx);font-size:22px;cursor:pointer;display:grid;place-items:center}
+.pacts{display:flex;justify-content:space-between;align-items:center;margin:14px 0 12px;gap:10px}
+.plink{background:none;border:0;color:#8b93ff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:4px 0}
+.pcmp{background:#7b82ff;color:#141838;border:0;border-radius:10px;padding:9px 18px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.pshot{position:relative;border-radius:14px;overflow:hidden;background:#8c7753;aspect-ratio:100/86;margin-bottom:12px}.pshot svg{width:100%;height:100%;display:block}
+.pgrid{display:grid;grid-template-columns:1fr auto;font-size:15px}.prow{display:contents}.prow>span{padding:11px 4px;border-top:1px solid var(--line);font-weight:600}.prow>span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.pstrip{display:flex;gap:8px;overflow-x:auto;padding-top:10px;margin-top:6px;border-top:1px solid var(--line);scrollbar-width:none}.pstrip::-webkit-scrollbar{display:none}
+.pchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--line);color:var(--tx);border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pchip.on{background:var(--chipOn);color:var(--chipOnTx);border-color:transparent}.pchip .av{width:28px;height:28px;font-size:10px;border-width:1.5px}.pchip .b{width:18px;height:18px;font-size:6px;border-width:1px}
 .mh{margin:-12px -12px 0;padding:14px 16px 0;overflow:hidden}
 .mb{display:flex;justify-content:space-between;align-items:center}
 .pill{background:rgba(128,128,128,.25);border-radius:999px;padding:8px 18px;font-size:15px;font-weight:700}
@@ -410,7 +424,7 @@ function expd(o,d,home){return 84+0.3*(o-75)-0.3*(d-75)+(home?1.5:-1.5)}
 function sim(g){var H=TM[g.h],A=TM[g.a],h=Math.round(expd(H.off,A.def,1)+gs()*8),a=Math.round(expd(A.off,H.def,0)+gs()*8);
  while(h==a){h+=ri(3,8);a+=ri(3,8)}res[g.id]=[h,a]}
 function find(id){return GM[id]}
-var gm="round",gt=0,dcount=3,edit=null;
+var gm="round",gt=0,dcount=3,edit=null,psel=null,favP=ld("el2627favp",{});
 var DICE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/></svg>';
 function row(g){var x=res[g.id],H=TM[g.h],A=TM[g.a],hw=x&&x[0]>x[1],aw=x&&x[1]>x[0];
  return '<div class="mr" role="button" tabindex="0" data-mv="'+g.id+'" aria-label="'+esc(H.name)+' - '+esc(A.name)+', details"><div class="mt"><span>R'+(g.r+1)+'</span><span>'+(x?'FT':'–')+'</span></div><div style="min-width:0"><div class="tl'+(x&&!hw?' lo':'')+'">'+badge(g.h)+'<em>'+esc(H.name)+'</em></div><div class="tl'+(x&&!aw?' lo':'')+'">'+badge(g.a)+'<em>'+esc(A.name)+'</em></div></div>'
@@ -425,7 +439,35 @@ function viewGames(){if(!R)return '<div class="card"><p class="note">You need at
  else{h+='<div class="rc"><div class="cbx"><span class="cbl0">Select team</span><div class="cbi">'+badge(gt)+'<input id="tq" type="text" autocomplete="off" role="combobox" aria-expanded="'+tOpen+'" aria-controls="tl" value="'+esc(tq!=null?tq:TM[gt].name)+'"></div>'+(tOpen?'<div class="cbl" id="tl" role="listbox">'+tlist()+'</div>':'')+'</div></div>';
   F.forEach(function(rr,r){rr.forEach(function(g){if(g.h==gt||g.a==gt)h+='<div class="card gc" data-fk="tg-'+g.id+'"><div class="gh">Round '+(r+1)+'</div>'+row(g)+'</div>'})})}
  return h+'<p class="note">Tap a game to enter a score. The dice button quickly simulates a single game; simulations use the offense and defense ratings of each team.</p>'}
-function sheet(){if(!edit||!GM[edit])return '';var g=GM[edit],H=TM[g.h],A=TM[g.a],x=res[edit]||["",""];
+function pShotSvg(g,t,p){var r=rg(hs(g.id+":"+t+":"+p.no+":"+p.pts+":"+p.fga)),dots=[],
+  ok2=[[38,24],[46,34],[54,32],[50,46],[42,52],[58,50]],
+  no2=[[35,14],[62,18],[40,42],[64,40],[48,56],[60,28]],
+  ok3=[[16,32],[84,34],[28,56],[72,58],[50,66]],
+  no3=[[12,20],[88,22],[22,46],[78,48],[36,64],[64,65],[44,78],[56,76]];
+  var m2o=Math.min(p.fgm-p.tpm,ok2.length),m2x=Math.min(Math.max(0,(p.fga-p.tpa)-(p.fgm-p.tpm)),no2.length),
+      m3o=Math.min(p.tpm,ok3.length),m3x=Math.min(Math.max(0,p.tpa-p.tpm),no3.length);
+  for(var i=0;i<m2o;i++){var q=ok2[(i+Math.floor(r()*3))%ok2.length];dots.push('<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" fill="none" stroke="#26e0a8" stroke-width="1.5"/>')}
+  for(var i=0;i<m2x;i++){var q=no2[(i+Math.floor(r()*3))%no2.length];dots.push('<path d="M'+(q[0]-2.2)+' '+(q[1]-2.2)+'L'+(q[0]+2.2)+' '+(q[1]+2.2)+'M'+(q[0]+2.2)+' '+(q[1]-2.2)+'L'+(q[0]-2.2)+' '+(q[1]+2.2)+'" stroke="#e0483e" stroke-width="1.5"/>')}
+  for(var i=0;i<m3o;i++){var q=ok3[(i+Math.floor(r()*2))%ok3.length];dots.push('<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" fill="none" stroke="#26e0a8" stroke-width="1.5"/>')}
+  for(var i=0;i<m3x;i++){var q=no3[(i+Math.floor(r()*2))%no3.length];dots.push('<path d="M'+(q[0]-2.2)+' '+(q[1]-2.2)+'L'+(q[0]+2.2)+' '+(q[1]+2.2)+'M'+(q[0]+2.2)+' '+(q[1]-2.2)+'L'+(q[0]-2.2)+' '+(q[1]+2.2)+'" stroke="#e0483e" stroke-width="1.5"/>')}
+  return '<div class="pshot"><svg viewBox="0 0 100 86" role="img" aria-label="Player shot chart"><g fill="none" stroke="#231f1a" stroke-opacity=".55" stroke-width=".65" vector-effect="non-scaling-stroke"><rect x="2" y="2" width="96" height="82"/><rect x="34" y="2" width="32" height="36"/><path d="M38 38A12 12 0 0 0 62 38"/><path d="M12 2V22A38 38 0 0 0 88 22V2"/><circle cx="50" cy="10" r="2.6"/><path d="M44 6H56"/><path d="M38 84A12 12 0 0 1 62 84"/></g>'+dots.join('')+'</svg></div>'}
+function playerSheet(){if(!psel||!GM[psel.gid])return '';var g=GM[psel.gid],d=det(g);if(!d)return '';
+ var side=psel.side?1:0,list=d.pl[side],p=list[psel.pidx];if(!p)return '';
+ var tid=side?g.a:g.h,rv=+rate(p),key=tid+":"+p.no+":"+p.n,isFav=!!favP[key],
+ pct=function(m,a){return a?m+'/'+a+' ('+Math.round(m/a*100)+'%)':'0/0 (0%)'},
+ pir=p.pts+p.reb+p.ast+p.stl+p.blk-(p.fga-p.fgm)-(p.fta-p.ftm)-p.tov-p.pf,
+ rows=[["Minutes played",p.min+"'"],["Points",p.pts],["Free throws",pct(p.ftm,p.fta)],["2 pointers",pct(p.fgm-p.tpm,p.fga-p.tpa)],
+  ["3 pointers",pct(p.tpm,p.tpa)],["Field goals",pct(p.fgm,p.fga)],["Rebounds",p.reb],["Defensive",p.dr],["Offensive",p.or],
+  ["Assists",p.ast],["Turnovers",p.tov],["Steals",p.stl],["Blocks",p.blk],["Personal fouls",p.pf],["+/-",(p.pm>0?'+':'')+p.pm],["Performance Index Rating",pir]],
+ strip=[];
+ [0,1].forEach(function(s){d.pl[s].forEach(function(pl,idx){var t2=s?g.a:g.h,act=s==side&&idx==psel.pidx;
+  strip.push('<button type="button" class="pchip'+(act?' on':'')+'" data-psel="'+g.id+':'+s+':'+idx+'"><span class="av" style="background:'+TM[t2].color+'">'+pl.no+'</span><span>'+esc(pl.n)+'</span>'+badge(t2)+'</button>')})});
+ return '<div class="ov" data-pov="1"><div class="sh psh" role="dialog" aria-modal="true" aria-label="'+esc(p.n)+' stats"><div class="ptop"><div class="pavw"><span class="av" style="background:'+TM[tid].color+'">'+p.no+'</span>'+badge(tid)+'</div><div class="pmeta"><b>'+esc(p.n)+'</b><i class="rt2" style="background:'+rcol(rv)+'">'+rv.toFixed(1)+'</i></div><button type="button" class="pstar" data-a="favp" data-pkey="'+esc(key)+'" aria-label="Favorite">'+(isFav?'★':'☆')+'</button><button type="button" class="chip" data-a="pclose">Close</button></div>'
+ +'<div class="pacts"><button type="button" class="plink" data-a="pprof" data-pt="'+tid+'">View profile</button><button type="button" class="pcmp" data-cmp="1">Compare</button></div>'
+ +pShotSvg(g,tid,p)
+ +'<div class="pgrid">'+rows.map(function(r){return '<div class="prow"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'}).join('')+'</div>'
+ +'<div class="pstrip">'+strip.join('')+'</div></div></div>'}
+function sheet(){if(psel)return playerSheet();if(!edit||!GM[edit])return '';var g=GM[edit],H=TM[g.h],A=TM[g.a],x=res[edit]||["",""];
  return '<div class="ov"><div class="sh" role="dialog" aria-modal="true" aria-label="Enter score"><div class="sht"><span>Round '+(g.r+1)+'</span><button class="chip" data-a="close">Close</button></div>'
  +'<div class="srw">'+badge(g.h)+'<em>'+esc(H.name)+'</em><input id="s0" type="number" inputmode="numeric" min="0" value="'+x[0]+'" aria-label="'+esc(H.name)+' score"></div>'
  +'<div class="srw">'+badge(g.a)+'<em>'+esc(A.name)+'</em><input id="s1" type="number" inputmode="numeric" min="0" value="'+x[1]+'" aria-label="'+esc(A.name)+' score"></div>'
@@ -628,7 +670,7 @@ function viewBox(g,d){var seg=[[0,badge(g.h)],[1,badge(g.h)+'<b>+</b>'+badge(g.a
  var dm=bsd<0?1:-1;rows.sort(function(a,b){return dm*(bval(b.p,bsk)-bval(a.p,bsk))||b.p.pts-a.p.pts||b.p.min-a.p.min});
  var C=bd?BC:[BC[0],BC[2],BC[3],BC[4]],N=C.length,
  h='<div class="seg"><i class="seg-pill" style="--i:'+bx+'"></i>'+seg+'</div><div class="card gc"><label class="dv"><span>Detailed view</span><input type="checkbox" class="sw" data-bd="1"'+(bd?' checked':'')+'></label><div class="bxs"><div class="bxt'+(bd?' wide':'')+'" style="--n:'+N+'"><div class="bxr bxh"><div class="bxn"><span class="lg">Legend</span></div>'+C.map(function(c,ci){var on=bsk==c[1];return '<button class="bxc'+(on?' hi':'')+nwc(c[1])+'" style="--k:'+ci+'" data-bs="'+c[1]+'">'+c[0]+(on?(bsd<0?' ▾':' ▴'):'')+'</button>'}).join('')+'</div>';
- rows.forEach(function(o){var p=o.p,lg=bx==1?badge(o.t):'';h+='<div class="bxr'+(p.starter?' stt':'')+'" data-fk="bx-'+o.t+'-'+esc(p.n)+'" data-fid="bx-'+o.t+'-'+esc(p.n)+'"><div class="bxn"><div class="av2"><div class="av" style="background:'+TM[o.t].color+'">'+p.no+'</div></div><div class="pn"><b>'+esc(p.n)+'</b><span>'+lg+p.pos+'</span></div></div>'+C.map(function(c,ci){var on=bsk==c[1];return '<span class="'+(on?'hi':'')+nwc(c[1])+'" style="--k:'+ci+'">'+btxt(p,c[1])+'</span>'}).join('')+'</div>'});
+ rows.forEach(function(o){var p=o.p,lg=bx==1?badge(o.t):'';h+='<div class="bxr'+(p.starter?' stt':'')+'" data-pidx="'+g.id+':'+o.i+':'+o.j+'" data-fk="bx-'+o.t+'-'+esc(p.n)+'" data-fid="bx-'+o.t+'-'+esc(p.n)+'"><div class="bxn"><div class="av2"><div class="av" style="background:'+TM[o.t].color+'">'+p.no+'</div></div><div class="pn"><b>'+esc(p.n)+'</b><span>'+lg+p.pos+'</span></div></div>'+C.map(function(c,ci){var on=bsk==c[1];return '<span class="'+(on?'hi':'')+nwc(c[1])+'" style="--k:'+ci+'">'+btxt(p,c[1])+'</span>'}).join('')+'</div>'});
  return h+'</div></div></div><p class="note">Player names are placeholders. Tap a column header to sort.</p>'}
 function viewMGames(g){var gs=[];F.forEach(function(rr){rr.forEach(function(p){if((p.h==g.h&&p.a==g.a)||(p.h==g.a&&p.a==g.h))gs.push(p)})});
  var h='<div class="gh2"><b>Head-to-head</b></div>'+gs.map(function(p){return '<div class="card gc"><div class="gh">Round '+(p.r+1)+'</div>'+row(p)+'</div>'}).join(''),pl=gs.filter(function(p){return res[p.id]});
@@ -701,7 +743,12 @@ function loadFiles(inp){var fs=[].slice.call(inp.files),one=inp.dataset.lt,left=
   if(one===undefined)teams.forEach(function(t){var tn=nk(t.name);if(!id&&(n==tn||n==nk(t.code)||(tn.length>3&&n.indexOf(tn)>=0)))id=t.id});
   if(!id){miss.push(f.name);return}left++;readLogo(f,id,fin)});
  if(!left)fin()}
-document.addEventListener("click",function(e){var b=e.target.closest("button"),was=menuOpen,wasRd=rdOpen;if(menuOpen&&!e.target.closest(".mw:not(.rdmw)"))menuOpen=false;if(rdOpen&&!e.target.closest(".rdmw"))rdOpen=false;if(!b){var rw=e.target.closest("[data-mv]");if(rw){mv=rw.dataset.mv;mt="details";menuOpen=false;rdOpen=false;dir=1;adst="page";draw();scrollTo(0,0);return}if(e.target.classList.contains("ov")){edit=null;draw();return}if((was&&!menuOpen)||(wasRd&&!rdOpen))draw();return}var d=b.dataset;
+document.addEventListener("click",function(e){var b=e.target.closest("button"),was=menuOpen,wasRd=rdOpen;if(menuOpen&&!e.target.closest(".mw:not(.rdmw)"))menuOpen=false;if(rdOpen&&!e.target.closest(".rdmw"))rdOpen=false;if(!b){var prw=e.target.closest("[data-pidx]");if(prw){var pt=prw.dataset.pidx.split(":");psel={gid:pt[0],side:+pt[1],pidx:+pt[2]};draw();return}var rw=e.target.closest("[data-mv]");if(rw){mv=rw.dataset.mv;mt="details";menuOpen=false;rdOpen=false;dir=1;adst="page";draw();scrollTo(0,0);return}if(e.target.classList.contains("ov")){psel=null;edit=null;draw();return}if((was&&!menuOpen)||(wasRd&&!rdOpen))draw();return}var d=b.dataset;
+ if(d.psel){var pt=d.psel.split(":");psel={gid:pt[0],side:+pt[1],pidx:+pt[2]};draw();return}
+ if(d.a=="pclose"){psel=null;draw();return}
+ if(d.a=="favp"){favP[d.pkey]=!favP[d.pkey];sv("el2627favp",favP);draw();return}
+ if(d.a=="pprof"){var ttid=+d.pt;psel=null;mv=null;tab="games";gm="team";gt=ttid;draw();scrollTo(0,0);return}
+ if(d.cmp){psel=null}
  if(d.t)setDir(TABS,d.t,tab,"page");if(d.mt)setDir(MTS,d.mt,mt,"body");if(d.a=="back"){dir=-1;adst="page"}if(d.bx!==undefined)segFrom=bx;
  if(d.rm){rdOpen=!rdOpen;draw();return}
  else if(d.rs!==undefined){var fl=flipSnap();rd=+d.rs;rdOpen=false;draw();flipRun(fl);return}
@@ -729,6 +776,7 @@ document.addEventListener("change",function(e){var t=e.target;
  if(a!==""&&b!==""&&+a!=+b){res[t.dataset.g]=[+a,+b];saveR();draw()}
  else{p[0].classList.toggle("bad",a!==""&&a===b);p[1].classList.toggle("bad",a!==""&&a===b)}});
 document.addEventListener("keydown",function(e){var t=e.target;
+ if(e.key=="Escape"&&psel){psel=null;draw();return}
  if(e.key=="Escape"&&edit){edit=null;draw();return}
  if(e.key=="Escape"&&mv){mv=null;draw();return}
  if(e.key=="Enter"&&(t.id=="s0"||t.id=="s1")){e.preventDefault();saveSheet()}
