@@ -121,8 +121,13 @@ td.tm{white-space:nowrap}
 .plink{background:none;border:0;color:#8b93ff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:4px 0}
 .pcmp{background:#7b82ff;color:#141838;border:0;border-radius:10px;padding:9px 18px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .pqbar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 12px}
-.pqbtn{border:0;background:transparent;color:var(--mut);border-radius:999px;padding:8px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:none}
-.psh .pshot,.psh .prow,.psh .pchip{transition:none!important;animation:none!important}
+.psh .ptop,.psh .pqbar{position:relative;z-index:3}
+.psh .pavw,.psh .pmeta{position:relative;z-index:2;flex-wrap:nowrap}
+.psh .pavw .b{z-index:2}
+.pqbtn,.pqbtn *,.psh .pshot,.psh .pshot *,.psh .prow,.psh .pchip{transition:none!important;animation:none!important}
+.pqbtn{position:relative;z-index:3;border:0;background:transparent;color:var(--mut);border-radius:999px;padding:8px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.pqbtn.on{background:var(--chipOn);color:var(--chipOnTx)}
+.psh .pshot{position:relative;z-index:1;margin-top:4px}
 .pqbtn.on{background:var(--chipOn);color:var(--chipOnTx)}
 .pshot{position:relative;border-radius:14px;overflow:hidden;background:#a88e5c;aspect-ratio:100/86;margin-bottom:12px}.pshot svg{width:100%;height:100%;display:block}
 .pgrid{display:grid;grid-template-columns:1fr auto;font-size:15px}.prow{display:contents}.prow>span{padding:11px 4px;border-top:1px solid var(--line);font-weight:600}.prow>span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
