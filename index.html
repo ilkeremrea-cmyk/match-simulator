@@ -121,7 +121,8 @@ td.tm{white-space:nowrap}
 .plink{background:none;border:0;color:#8b93ff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:4px 0}
 .pcmp{background:#7b82ff;color:#141838;border:0;border-radius:10px;padding:9px 18px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .pqbar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 12px}
-.pqbtn{border:0;background:transparent;color:var(--mut);border-radius:999px;padding:8px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .18s,color .18s}
+.pqbtn{border:0;background:transparent;color:var(--mut);border-radius:999px;padding:8px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:none}
+.ov,.sh,.psh,.pshot,.prow,.pchip{transition:none!important;animation:none!important}
 .pqbtn.on{background:var(--chipOn);color:var(--chipOnTx)}
 .pshot{position:relative;border-radius:14px;overflow:hidden;background:#a88e5c;aspect-ratio:100/86;margin-bottom:12px}.pshot svg{width:100%;height:100%;display:block}
 .pgrid{display:grid;grid-template-columns:1fr auto;font-size:15px}.prow{display:contents}.prow>span{padding:11px 4px;border-top:1px solid var(--line);font-weight:600}.prow>span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -507,8 +508,8 @@ function playerSheet(){if(!psel||!GM[psel.gid])return '';var g=GM[psel.gid],d=de
  strip=[];
  [0,1].forEach(function(s){d.pl[s].forEach(function(pl,idx){var t2=s?g.a:g.h,act=s==side&&idx==psel.pidx;
   strip.push('<button type="button" class="pchip'+(act?' on':'')+'" data-psel="'+g.id+':'+s+':'+idx+'"><span class="av" style="background:'+TM[t2].color+'">'+pl.no+'</span><span>'+esc(pl.n)+'</span>'+badge(t2)+'</button>')})});
- return '<div class="ov" data-pov="1"><div class="sh psh" role="dialog" aria-modal="true" aria-label="'+esc(p.n)+' stats"><div class="ptop"><div class="pavw"><span class="av" style="background:'+TM[tid].color+'">'+p.no+'</span>'+badge(tid)+'</div><div class="pmeta"><b>'+esc(p.n)+'</b><i class="rt2" style="background:'+rcol(rv)+'">'+rv.toFixed(1)+'</i></div><button type="button" class="pstar" data-a="favp" data-pkey="'+esc(key)+'" aria-label="Favorite">'+(isFav?'★':'☆')+'</button><button type="button" class="chip" data-a="pclose">Close</button></div>'
- +'<div class="pacts"><button type="button" class="plink" data-a="pprof" data-pt="'+tid+'">View profile</button><button type="button" class="pcmp" data-cmp="1">Compare</button></div>'
+return '<div class="ov" data-pov="1"><div class="sh psh" role="dialog" aria-modal="true" aria-label="'+esc(p.n)+' stats"><div class="ptop"><div class="pavw"><span class="av" style="background:'+TM[tid].color+'">'+p.no+'</span>'+badge(tid)+'</div><div class="pmeta"><b>'+esc(p.n)+'</b><i class="rt2" style="background:'+rcol(rv)+'">'+rv.toFixed(1)+'</i></div><button type="button" class="chip" data-a="pclose">Close</button></div>'
+ +'<div class="pacts" style="justify-content:flex-end"><button type="button" class="pcmp" data-cmp="1">Compare</button></div>'
  +'<div class="pqbar">'+qbar+'</div>'
  +pShotSvg(g,tid,p,qv)
  +'<div class="pgrid">'+rows.map(function(r){return '<div class="prow"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'}).join('')+'</div>'
