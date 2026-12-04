@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-color-scheme:dark;--bg:#0e1419;--card:#161e24;--line:#26323b;--tx:#f4f7fa;--mut:#8b99a6;--chip:#0f171c;--chipOn:#eef2f5;--chipOnTx:#10181f;--hd:#2a170c;--ok:#1f7a3a;--ok2:#45d96a;--bad:#d64545;--mp:0}
+color-scheme:dark;--bg:#0e1419;--card:#161e24;--line:#26323b;--tx:#f4f7fa;--mut:#8b99a6;--chip:#0f171c;--chipOn:#eef2f5;--chipOnTx:#10181f;--hd:#2a170c;--ok:#3BB552;--ok2:#80EA79; tr.zone.z-playoffs th.zl,tr[data-tid].z-playoffs td.rk{color:var(--ok)} tr.zone.z-qplayoffs th.zl,tr[data-tid].z-qplayoffs td.rk{color:var(--ok2)} .lgi p i.dot-playoffs{background:var(--ok)} .lgi p i.dot-qplayoffs{background:var(--ok2)}--bad:#d64545;--mp:0}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 "Sofia Sans",sans-serif}
@@ -473,7 +473,7 @@ function standings(){var S={};teams.forEach(function(t){S[t.id]={i:t.id,p:0,w:0,
    for(var k=0;k<G.length;k++)A[i+k]=G[k]}
   i=j+1}}
  return A}
-function legend(){return '<details class="lgd'+(lgOpen?'':' x')+'"'+(lgOpen?' open':'')+'><summary>Rules and legend</summary><div class="lgi"><p><i style="background:var(--ok)"></i>Playoffs</p><p><i style="background:var(--ok2)"></i>Qualification Playoffs</p><p class="tb">If teams are tied the following rules break the tie: Head-to-head (victories, game point difference), then overall point difference.</p><dl><dt>W-L</dt><dd>Wins, losses</dd><dt>PCT</dt><dd>Win percentage</dd><dt>STR</dt><dd>Current streak</dd></dl></div></details>'}
+function legend(){return '<details class="lgd'+(lgOpen?'':' x')+'"'+(lgOpen?' open':'')+'><summary>Rules and legend</summary><div class="lgi"><p><i class="dot-playoffs"></i>Playoffs</p><p><i class="dot-qplayoffs"></i>Qualification Playoffs</p><p class="tb">If teams are tied the following rules break the tie: Head-to-head (victories, game point difference), then overall point difference.</p><dl><dt>W-L</dt><dd>Wins, losses</dd><dt>PCT</dt><dd>Win percentage</dd><dt>STR</dt><dd>Current streak</dd></dl></div></details>'}
 var view="short",menuOpen=false;
 function saveState(){sv("el2627state",{tab:tab,mv:mv,mt:mt,cmpv:cmpv,lst:lst,rd:rd})}
 function formCells(s){var q=s.seq.slice(-5),h='';for(var k=0;k<5;k++)h+=q[k]?'<i class="'+q[k]+'">'+q[k]+'</i>':'<i class="n"></i>';return '<div class="fm">'+h+'</div>'}
@@ -484,11 +484,12 @@ function viewStand(hl){var S=standings(),M=S.length,m=view,
  h+='<span class="sp"></span><div class="mw"><button class="chip ico'+(menuOpen?' on':'')+'" data-m="1" aria-label="View" aria-expanded="'+menuOpen+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h14M3 18h8"/></svg></button>'
  +(menuOpen?'<div class="menu">'+[["short","Short"],["full","Full"],["form","Form"]].map(function(o){return '<button class="mi'+(m==o[0]?' on':'')+'" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>':'')
  +'</div></div><h2 class="st">Euroleague 26/27</h2><div class="stk" id="stkc"><div class="phd" id="phd"><table class="t-'+m+'">'+cg(m)+'<tbody><tr class="zone"><th class="zl" colspan="2"></th>'+H.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></tbody></table></div>';
- S.forEach(function(s,k){var Z=flt=="all";if(k==0)h+='<table class="t-'+m+'">'+cg(m)+"<tbody>";var zn=!Z?0:k<6?1:k<10?2:0,col=zn==1?"var(--ok)":zn==2?"var(--ok2)":"transparent";
-  if(!Z){if(k==0)h+='<tr class="zone" style="--z:transparent"><th class="zl" colspan="2"># &nbsp; Team</th>'+H.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'}else if(k==0||k==6)h+='<tr class="zone" style="--z:'+col+'"><th class="zl" colspan="2">'+(k?'Qualification Playoffs':'Playoffs')+'</th>'+H.map(function(x){return '<th>'+(k?'':x)+'</th>'}).join('')+'</tr>';
+ S.forEach(function(s,k){var Z=flt=="all";if(k==0)h+='<table class="t-'+m+'">'+cg(m)+"<tbody>";var zn=!Z?0:k<6?1:k<10?2:0,col=zn==1?"var(--ok)":zn==2?"var(--ok2)":"transparent",zCls=zn==1?" z-playoffs":zn==2?" z-qplayoffs":"";
+  if(!Z){if(k==0)h+='<tr class="zone" style="--z:transparent"><th class="zl" colspan="2"># &nbsp; Team</th>'+H.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'}else if(k==0||k==6){var hCls=k==0?"zone z-playoffs":"zone z-qplayoffs";h+='<tr class="'+hCls+'" style="--z:'+col+'"><th class="zl" colspan="2">'+(k?'Qualification Playoffs':'Playoffs')+'</th>'+H.map(function(x){return '<th>'+(k?'':x)+'</th>'}).join('')+'</tr>'}
   var ls=zn&&(k==5||k==9||k==M-1)?" last":"",pc=s.p?s.pct.toFixed(3).replace("0.","."):".000",df=(s.d>0?"+":"")+s.d,
   C=m=="short"?[s.w+'-'+s.l,pc,s.str]:m=="full"?[s.p,s.w,s.l,pc,df,s.str]:[formCells(s),s.str];
-  h+='<tr data-tid="'+s.i+'"'+(hl&&s.i==hl.h?' class="hh"':hl&&s.i==hl.a?' class="ha"':'')+'><td class="rk'+ls+'" style="--z:'+col+'">'+(k+1)+'</td><td class="tm"><span>'+badge(s.i)+esc(TM[s.i].name)+'</span></td>'+C.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'});
+  var rCls=(zCls?zCls.trim():'')+(hl&&s.i==hl.h?(zCls?' ':'')+'hh':hl&&s.i==hl.a?(zCls?' ':'')+'ha':'');
+  h+='<tr data-tid="'+s.i+'"'+(rCls?' class="'+rCls+'"':'')+'><td class="rk'+ls+'" style="--z:'+col+'">'+(k+1)+'</td><td class="tm"><span>'+badge(s.i)+esc(TM[s.i].name)+'</span></td>'+C.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'});
  return h+'</tbody></table></div>'+(flt=="all"?legend():'')+'</div><p class="note">Data is stored in this browser.</p>'}
 function gs(){return(Math.random()+Math.random()+Math.random()+Math.random()-2)*1.73}
 function expd(o,d,home){return 84+0.3*(o-75)-0.3*(d-75)+(home?1.5:-1.5)}
