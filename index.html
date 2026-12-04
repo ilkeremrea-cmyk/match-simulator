@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-color-scheme:dark;--bg:#0e1419;--card:#161e24;--line:#26323b;--tx:#f4f7fa;--mut:#8b99a6;--chip:#0f171c;--chipOn:#eef2f5;--chipOnTx:#10181f;--hd:#2a170c;--ok:#3BB552;--ok2:#80EA79; tr.zone.z-playoffs th.zl,tr[data-tid].z-playoffs td.rk{color:var(--ok)} tr.zone.z-qplayoffs th.zl,tr[data-tid].z-qplayoffs td.rk{color:var(--ok2)} .lgi p i.dot-playoffs{background:var(--ok)} .lgi p i.dot-qplayoffs{background:var(--ok2)}--bad:#d64545;--mp:0}
+color-scheme:dark;--bg:#0e1419;--card:#161e24;--line:#26323b;--tx:#ECEDEF;--mut:#FFFFFF80;--chip:#0f171c;--chipOn:#eef2f5;--chipOnTx:#10181f;--hd:#2a170c;--ok:#3BB552;--ok2:#80EA79; .lgi p i.dot-playoffs{background:var(--ok)} .lgi p i.dot-qplayoffs{background:var(--ok2)}--bad:#d64545;--mp:0}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 "Sofia Sans",sans-serif}
@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;min-width:360px}
 th{font-weight:600;font-size:15px;color:var(--mut);text-align:center;padding:10px 8px}
 th.zl,td.tm{text-align:left}
 td{padding:7px 8px;text-align:center;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;border:0}
-td.rk{position:relative;width:56px;padding-left:24px;text-align:left}
+td.rk{position:relative;width:52px;min-width:52px;padding-left:18px;padding-right:4px;text-align:right;font-variant-numeric:tabular-nums}
 td.rk::before{content:"";position:absolute;left:4px;top:0;bottom:0;border-left:3px solid var(--z,transparent)}
 td.rk.last::after{content:"";position:absolute;left:4px;bottom:0;width:12px;border-bottom:3px solid var(--z)}
 td.tm{font-weight:600}
