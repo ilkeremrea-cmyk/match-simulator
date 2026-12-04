@@ -739,7 +739,6 @@ function stepLiveSim(){
  if(mv===liveState.gid&&(mt==="box"||mt==="stats"||mt==="details")){draw()}else{updateLiveUI()}
  if(!mv||tab==="games"||tab==="over"){draw()}
 }
-}
 function toggleLivePause(){
  if(!liveState)return;
  livePaused=!livePaused;
