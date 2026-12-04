@@ -122,20 +122,18 @@ td.tm{white-space:nowrap}
 .pcmp{background:#7b82ff;color:#141838;border:0;border-radius:10px;padding:9px 18px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .pqbar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 12px}
 .psh,.psh *,.pqbar,.pqbar *,.pshot,.pshot *,.prow,.prow *,.pchip,.pchip *{transition:none!important;transition-property:none!important;transition-duration:0s!important;animation:none!important;animation-duration:0s!important}
-/* Modal içi animasyonları tamamen engelle */
 .psh, .psh *, .psh svg, .psh circle, .psh path, .psh g {
   transition: none !important;
   animation: none !important;
 }
 
-/* Üst profil alanını ve çakışmayı düzelt */
 .psh .ptop {
   display: flex;
   align-items: center;
   gap: 12px;
   position: relative;
   z-index: 5;
-  margin-bottom: 16px; /* Altındaki ALL/Q1 alanına mesafe bırakır */
+  margin-bottom: 16px;
 }
 .psh .pavw {
   position: relative;
@@ -622,7 +620,7 @@ function tabsH(){return [["details","Details"],["box","Box score"],["stats","Sta
 function mHead(g,x){var H=TM[g.h],A=TM[g.a],hw=x&&x[0]>x[1],aw=x&&x[1]>x[0],
  bg='linear-gradient(180deg,transparent 40%,var(--bg) 100%),linear-gradient(90deg,color-mix(in srgb,'+H.color+' 60%,var(--bg)),var(--bg) 50%,color-mix(in srgb,'+A.color+' 60%,var(--bg)))',
  st='background:var(--bg);background:'+bg,
-var isL=liveState&&liveState.gid===g.id;
+ isL=liveState&&liveState.gid===g.id,
  sc=isL?'<div class="sc2"><span style="color:#e0483e">'+x[0]+'</span><i style="color:#e0483e">-</i><span style="color:#e0483e">'+x[1]+'</span></div><div class="fin"><span style="color:#e0483e;font-weight:700">● LIVE '+liveState.timeStr+'</span></div>'
   :x?'<div class="sc2"><span class="'+(hw?'':'lo')+'">'+x[0]+'</span><i>-</i><span class="'+(aw?'':'lo')+'">'+x[1]+'</span></div><div class="fin">Finished</div>'
   :'<div class="sc2"><i>vs</i></div><div class="fin">Not started</div>',
