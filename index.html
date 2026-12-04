@@ -115,11 +115,11 @@ td.tm{white-space:nowrap}
 .mb{display:flex;justify-content:space-between;align-items:center;max-height:calc((1 - var(--mp)) * 44px);opacity:calc(1 - var(--mp) * 1.4);overflow:hidden;pointer-events:none}
 .mb .backbtn{pointer-events:auto}
 .pill{background:rgba(128,128,128,.25);border-radius:999px;padding:8px 18px;font-size:15px;font-weight:700}
-.mtm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:calc(14px - var(--mp) * 8px) 0 calc(6px - var(--mp) * 2px);text-align:center}
-.mtm .side-h,.mtm .side-a{display:flex;flex-direction:column;align-items:center;min-width:0;transition:transform .04s linear}
-.mtm .side-h{justify-self:start;transform:translateX(calc(var(--mp) * 28vw))}
-.mtm .side-a{justify-self:end;transform:translateX(calc(var(--mp) * -28vw))}
-.mtm .b{width:calc(64px - var(--mp) * 24px);height:calc(64px - var(--mp) * 24px);font-size:calc(14px - var(--mp) * 4px);margin:0;display:grid;flex:none;transition:width .04s linear,height .04s linear}
+.mtm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:calc(14px - var(--mp) * 8px) 0 calc(6px - var(--mp) * 2px);text-align:center}
+.mtm .side-h,.mtm .side-a{display:flex;flex-direction:column;align-items:center;min-width:0;will-change:transform}
+.mtm .side-h{justify-self:end;transform:translate3d(calc(var(--mp) * -clamp(18px,4vw,44px)),0,0)}
+.mtm .side-a{justify-self:start;transform:translate3d(calc(var(--mp) * clamp(18px,4vw,44px)),0,0)}
+.mtm .b{width:calc(64px - var(--mp) * 22px);height:calc(64px - var(--mp) * 22px);font-size:calc(14px - var(--mp) * 4px);margin:0;display:grid;flex:none;will-change:width,height}
 .tn{font-weight:600;font-size:16px;margin-top:8px;max-height:calc((1 - var(--mp)) * 28px);opacity:calc(1 - var(--mp) * 1.5);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
 .sc2{font-size:calc(38px - var(--mp) * 12px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.05}
 .sc2 span,.sc2 b{font-weight:700}
@@ -495,9 +495,10 @@ function viewMStand(g){return viewStand({h:g.h,a:g.a})}
 function viewMatch(){var g=GM[mv];if(!g){mv=null;return viewGames()}if(cmpv)return viewCmp();var x=res[g.id],d=det(g),no='<p class="note">Available after the game is played.</p>',
  b=mt=="box"?(d?viewBox(g,d):no):mt=="stats"?(d?viewStats(g,d):no):mt=="stand"?viewMStand(g):mt=="games"?viewMGames(g):viewDetails(g,d);
  return mHead(g,x)+'<div id="mb2" style="padding-top:12px">'+b+'</div>'}
-function onScroll(){var sy=typeof scrollY!="undefined"?scrollY:0,mp=Math.max(0,Math.min(1,sy/130));
- document.documentElement.style.setProperty("--mp",mp.toFixed(3));
- setSh()}
+var scrollRaf=0;
+function onScroll(){if(scrollRaf)return;scrollRaf=requestAnimationFrame(function(){scrollRaf=0;var sy=typeof scrollY!="undefined"?scrollY:0,mp=Math.max(0,Math.min(1,sy/130));
+ document.documentElement.style.setProperty("--mp",mp.toFixed(4));
+ setSh()})}
 addEventListener("scroll",onScroll,{passive:true});
 function viewTeams(){var h='<div class="card"><div class="bar"><button class="chip act" data-a="add">+ Add team</button><label class="chip">Bulk logos<input type="file" accept="image/*" multiple hidden></label><span class="sp"></span><button class="chip'+(rstArm?' warn':'')+'" data-a="rst">'+(rstArm?'Confirm reset':'Default')+'</button></div>';
  teams.forEach(function(t){var i=t.id;
