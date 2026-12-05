@@ -608,12 +608,14 @@ function det(g,overrideScore){var x=overrideScore||res[g.id];if(!x)return null;v
   for(var j=0;j<9;j++)o.push({n:"Player "+(j+1),no:1+Math.floor(r()*98),pos:posn(j),starter:j<5,min:mn[j],pts:3*a3[j]+2*b2[j]+cf[j],reb:orb[j]+drb[j],ast:as[j],stl:sl[j],blk:bk[j],tov:tv[j],pf:pf[j],or:orb[j],dr:drb[j],fgm:a3[j]+b2[j],fga:a3[j]+b2[j]+x3[j]+x2[j],tpm:a3[j],tpa:a3[j]+x3[j],ftm:cf[j],fta:cf[j]+xf[j],pm:Math.round(mg*mn[j]/40*.9+(r()-.5)*8)});return o});
  return{q:q,lead:lead,st:st,pl:pl,mp:[MH,MA]}}
 function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
+function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
  var prog=isL?Math.max(0,Math.min(1,liveState.curSec/2400)):1;
  var steps=Math.max(0,Math.min(40,Math.floor(prog*40)));
  var fullLead=d.lead||[0];
+ var scaleLead=isL?((liveState.finalD&&liveState.finalD.lead)||(det(g,liveState.finalScore)||{}).lead||fullLead):fullLead;
  var L=isL?fullLead.slice(0,steps+1):fullLead;
  if(!L.length)L=[0];
- var mx=Math.max(10,Math.max.apply(null,fullLead.map(Math.abs))),W=300,mid=70;
+ var mx=Math.max(10,Math.max.apply(null,scaleLead.map(Math.abs))),W=300,mid=70;
  var X=function(i){return(i/40*W).toFixed(1)},Y=function(v){return(mid-v/mx*mid).toFixed(1)};
  var curX=X(steps);
  function area(f){var p='M0 '+mid;L.forEach(function(v,i){p+=' L'+X(i)+' '+Y(f(v))});p+=' L'+curX+' '+mid+'Z';return p}
