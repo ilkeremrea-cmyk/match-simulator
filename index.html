@@ -749,10 +749,9 @@ function playNextQuarter(){
    liveState.idx++;
   }
  }
- var qSec=liveState.curSec%600;
- liveState.qtr=Math.min(4,Math.floor((liveState.curSec-1)/600)+1);
- var remSec=qSec===0?0:600-qSec;
- liveState.timeStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
+ var nextQ=Math.min(4,Math.floor((liveState.curSec-1)/600)+2);
+ liveState.qtr=nextQ;
+ liveState.timeStr="10:00 Q"+nextQ;
  if(liveState.curSec>=2400){finishLiveNow();return}
  livePaused=true;clearInterval(liveTimer);draw();
 }
@@ -767,10 +766,11 @@ function stepLiveSim(){
  var prevQtr=Math.min(4,Math.floor(Math.max(0,liveState.curSec-1)/600)+1);
  liveState.curSec+=10;
  var hitQtrEnd=!liveAutoQtr&&liveState.curSec<2400&&liveState.curSec%600===0;
+ var isHT=hitQtrEnd&&liveState.curSec===1200;
  var qSec=liveState.curSec%600;
  liveState.qtr=hitQtrEnd?prevQtr:Math.min(4,Math.floor(liveState.curSec/600)+1);
  var remSec=hitQtrEnd?0:(600-qSec);
- liveState.timeStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
+ liveState.timeStr=isHT?"HT":(Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr);
  while(liveState.idx<liveState.events.length&&liveState.events[liveState.idx].t<=liveState.curSec){
   var ev=liveState.events[liveState.idx];
   liveState.score[ev.i]+=ev.s;
@@ -782,7 +782,7 @@ function stepLiveSim(){
   saveR();liveState=null;livePaused=false;liveMult=1;
   draw();return;
  }
- if(hitQtrEnd){
+  if(hitQtrEnd){
   livePaused=true;clearInterval(liveTimer);
   liveState.qtr=Math.min(4,prevQtr+1);
   draw();return;
@@ -793,6 +793,11 @@ function stepLiveSim(){
 function toggleLivePause(){
  if(!liveState)return;
  livePaused=!livePaused;
+ if(!livePaused&&liveState.timeStr==="HT"){
+  var qSec=liveState.curSec%600;
+  var remSec=qSec===0?600:(600-qSec);
+  liveState.timeStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
+ }
  if(livePaused)clearInterval(liveTimer);else restartLiveInterval();
  draw();
 }
