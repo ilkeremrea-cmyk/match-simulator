@@ -48,6 +48,7 @@ nav button.on::after { content: ""; position: absolute; left: 0; right: 0; botto
 main { padding: 12px; }
 .card { background: var(--card); border-radius: 28px 28px 18px 18px; overflow: hidden; overflow: clip; }
 .bar { display: flex; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
+button, .chip { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .chip { border: 0; background: var(--chip); color: var(--tx); border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .chip.on { background: var(--chipOn); color: var(--chipOnTx); }
 .chip.act { background: #e8590c; color: #fff; }
@@ -790,12 +791,226 @@ function hasAnyLive(){return !!(liveState||Object.keys(liveGames).length)}
 
 function makeLiveItem(g){
  var hadRes=!!res[g.id];
- if(!hadRes)sim(g);
- var savedScore=res[g.id].slice();
- var finalD=detForScore(g,savedScore),events=pbp(g,finalD).sort(function(a,b){return a.t-b.t});
- if(!hadRes)delete res[g.id];
- return {gid:g.id,events:events,idx:0,curSec:0,score:[0,0],finalScore:savedScore,qtr:1,timeStr:"10:00 Q1",finalD:finalD};
+ var savedScore=hadRes?res[g.id].slice():null;
+ if(hadRes)delete res[g.id];
+ var rng=rg(hs(g.id+":live:"+Date.now()+":"+Math.random()));
+ var H=TM[g.h],A=TM[g.a];
+ var hRate=Math.max(0.55,Math.min(1.45,1+(H.off-A.def)*0.012+0.02));
+ var aRate=Math.max(0.55,Math.min(1.45,1+(A.off-H.def)*0.012-0.02));
+ var qTargets=[[0,0,0,0],[0,0,0,0]];
+ for(var q=0;q<4;q++){
+  var qBoost=q===3?1.08:1;
+  qTargets[0][q]=Math.max(12,Math.round((20+(rng()-0.45)*8)*hRate*qBoost));
+  qTargets[1][q]=Math.max(12,Math.round((20+(rng()-0.45)*8)*aRate*qBoost));
+ }
+ var baseD=savedScore?detForScore(g,savedScore):detForScore(g,[qTargets[0].reduce(function(a,b){return a+b},0),qTargets[1].reduce(function(a,b){return a+b},0)]);
+ var pNames=[0,1].map(function(side){
+  return (baseD&&baseD.pl[side]?baseD.pl[side]:[]).map(function(p){return p.n});
+ });
+ return {
+  gid:g.id,
+  rng:rng,
+  pNames:pNames,
+  qTargets:qTargets,
+  qScored:[[0,0,0,0],[0,0,0,0]],
+  events:[],
+  curSec:0,
+  score:[0,0],
+  finalScore:savedScore,
+  qtr:1,
+  timeStr:"10:00 Q1",
+  finalD:baseD
+ };
 }
+
+function liveDet(g){
+ var ls=getLiveItem(g.id);
+ if(!ls)return det(g);
+ var base=ls.finalD||detForScore(g,[Math.max(1,ls.score[0]),Math.max(1,ls.score[1])]);
+ if(!base)return null;
+ var frac=Math.max(0,Math.min(1,ls.curSec/2400));
+ var q=[[0,0,0,0],[0,0,0,0]];
+ for(var i=0;i<2;i++){
+  for(var qi=0;qi<4;qi++){
+   q[i][qi]=ls.qScored[i][qi]||0;
+  }
+ }
+ var pl=base.pl.map(function(sideList,i){
+  var totPts=Math.max(1,ls.score[i]);
+  var basePts=Math.max(1,sideList.reduce(function(s,p){return s+p.pts},0));
+  var scale=totPts/basePts;
+  return sideList.map(function(p){
+   var pts=Math.max(0,Math.round(p.pts*scale));
+   var tpm=Math.min(Math.floor(pts/3),Math.round(p.tpm*scale));
+   var rem=Math.max(0,pts-3*tpm);
+   var ftm=Math.min(rem,Math.round(p.ftm*scale));
+   var m2=Math.max(0,Math.round((rem-ftm)/2));
+   var fgm=m2+tpm;
+   var fga=Math.max(fgm,Math.round(p.fga*scale));
+   var tpa=Math.max(tpm,Math.round(p.tpa*scale));
+   var fta=Math.max(ftm,Math.round(p.fta*scale));
+   return Object.assign({},p,{
+    min:Math.min(40,Math.round(p.min*frac)),
+    pts:3*tpm+2*m2+ftm,
+    reb:Math.round(p.reb*frac),
+    dr:Math.round(p.dr*frac),
+    or:Math.round(p.or*frac),
+    ast:Math.round(p.ast*frac),
+    stl:Math.round(p.stl*frac),
+    blk:Math.round(p.blk*frac),
+    tov:Math.round(p.tov*frac),
+    pf:Math.round(p.pf*frac),
+    fgm:fgm,fga:fga,tpm:tpm,tpa:tpa,ftm:ftm,fta:fta,
+    pm:Math.round(p.pm*frac)
+   });
+  });
+ });
+ var st=base.st.map(function(s,i){
+  var pSum=pl[i].reduce(function(acc,p){
+   acc.m2+=p.fgm-p.tpm;acc.a2+=p.fga-p.tpa;acc.m3+=p.tpm;acc.a3+=p.tpa;
+   acc.mf+=p.ftm;acc.af+=p.fta;acc.reb+=p.reb;acc.oreb+=p.or;
+   acc.ast+=p.ast;acc.stl+=p.stl;acc.blk+=p.blk;acc.to+=p.tov;acc.pf+=p.pf;
+   return acc;
+  },{m2:0,a2:0,m3:0,a3:0,mf:0,af:0,reb:0,oreb:0,ast:0,stl:0,blk:0,to:0,pf:0});
+  return Object.assign({},s,pSum,{tmo:Math.min(s.tmo,Math.floor(frac*(s.tmo+1)))});
+ });
+ var stepCount=Math.max(1,Math.min(40,Math.floor(frac*40)));
+ return Object.assign({},base,{q:q,pl:pl,st:st,lead:base.lead.slice(0,stepCount+1)});
+}
+
+function generateTickEvents(ls,fromSec,toSec){
+ var qIdx=Math.min(3,Math.floor(fromSec/600));
+ var qEndSec=(qIdx+1)*600;
+ var remSecInQtr=Math.max(10,qEndSec-fromSec);
+ for(var side=0;side<2;side++){
+  var target=ls.qTargets[side][qIdx];
+  var scored=ls.qScored[side][qIdx];
+  var need=target-scored;
+  if(need<=0&&qIdx===3&&ls.score[0]===ls.score[1]&&remSecInQtr<=60){
+   need=ls.rng()<0.55?2:0;
+  }
+  if(need>0){
+   var prob=Math.min(0.92,Math.max(0.24,(need/(remSecInQtr/10))*1.15));
+   if(ls.rng()<prob){
+    var ptsVal=1;
+    if(need>=3&&ls.rng()<0.32)ptsVal=3;
+    else if(need>=2&&ls.rng()<0.78)ptsVal=2;
+    else ptsVal=1;
+    var actual=Math.min(ptsVal,need);
+    ls.qScored[side][qIdx]+=actual;
+    ls.score[side]+=actual;
+    var evSec=Math.min(toSec,fromSec+Math.floor(ls.rng()*10));
+    var qRem=Math.max(0,600-(evSec%600));
+    var clk=Math.floor(qRem/60)+":"+pad2(qRem%60);
+    var roster=ls.pNames[side];
+    var pName=(roster&&roster.length)?roster[Math.floor(ls.rng()*roster.length)]:("Player "+(1+Math.floor(ls.rng()*8)));
+    ls.events.unshift({
+     t:evSec,
+     s:actual,
+     n:pName,
+     i:side,
+     sc:ls.score[0]+" - "+ls.score[1],
+     clk:clk
+    });
+   }
+  }
+ }
+}
+
+function advanceItemToQuarterEnd(ls){
+ var targetSec=Math.min(2400,(Math.floor(ls.curSec/600)+1)*600);
+ while(ls.curSec<targetSec){
+  var prev=ls.curSec;
+  ls.curSec=Math.min(2400,ls.curSec+10);
+  generateTickEvents(ls,prev,ls.curSec);
+ }
+ if(ls.curSec>=2400){
+  if(ls.score[0]===ls.score[1]){
+   if(ls.rng()<0.5)ls.score[0]+=2;else ls.score[1]+=2;
+  }
+  res[ls.gid]=[ls.score[0],ls.score[1]];
+  saveR();
+  return true;
+ }
+ var nextQ=Math.min(4,Math.floor(ls.curSec/600)+1);
+ ls.qtr=nextQ;
+ ls.timeStr="10:00 Q"+nextQ;
+ return false;
+}
+
+function stepSingleItem(ls){
+ var prevSec=ls.curSec;
+ var prevQtr=Math.min(4,Math.floor(Math.max(0,prevSec-1)/600)+1);
+ var nextSec=Math.min(2400,prevSec+10);
+ ls.curSec=nextSec;
+ generateTickEvents(ls,prevSec,nextSec);
+
+ if(nextSec>=2400){
+  if(ls.score[0]===ls.score[1]){
+   if(ls.rng()<0.5)ls.score[0]+=2;else ls.score[1]+=2;
+  }
+  res[ls.gid]=[ls.score[0],ls.score[1]];
+  saveR();
+  return "done";
+ }
+
+ var hitQtrEnd=!liveAutoQtr&&(nextSec%600===0);
+ var isHT=hitQtrEnd&&nextSec===1200;
+ var curQtr=Math.min(4,Math.floor(nextSec/600)+1);
+ var remSec=600-(nextSec%600);
+ if(remSec===600)remSec=0;
+ ls.qtr=hitQtrEnd?prevQtr:curQtr;
+ var baseClock=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+ls.qtr;
+ ls.timeStr=isHT?"HT":(hitQtrEnd?"Pause":baseClock);
+
+ if(hitQtrEnd){
+  ls.qtr=Math.min(4,prevQtr+1);
+  return "qtrPause";
+ }
+ return "tick";
+}
+
+function finishLiveNow(){
+ if(!hasAnyLive())return;
+ clearInterval(liveTimer);
+ if(liveState){
+  advanceItemToQuarterEnd(liveState);
+  while(liveState&&liveState.curSec<2400){
+   advanceItemToQuarterEnd(liveState);
+  }
+  liveState=null;
+ }
+ Object.keys(liveGames).forEach(function(k){
+  var ls=liveGames[k];
+  while(ls&&ls.curSec<2400){
+   advanceItemToQuarterEnd(ls);
+  }
+  delete liveGames[k];
+ });
+ liveQueue=[];
+ saveR();
+ livePaused=false;
+ liveMult=1;
+ draw();
+}
+
+function pbp(g,d){
+ var ls=getLiveItem(g.id);
+ if(ls)return ls.events.slice();
+ var scArr=res[g.id];
+ if(!scArr)return [];
+ var r=rg(hs(g.id+":pbp:"+scArr.join("-"))),ev=[];
+ [0,1].forEach(function(i){var pl=[];d.pl[i].forEach(function(p){var left=p.pts;while(left>0){var s=left>=3&&r()<.28?3:left>=2&&r()<.78?2:1;pl.push({s:s,n:p.n,i:i});left-=s}});
+  for(var k=pl.length-1;k>0;k--){var j=Math.floor(r()*(k+1)),tmp=pl[k];pl[k]=pl[j];pl[j]=tmp}
+  var qPts=d.q[i]||[0,0,0,0],ptr=0;
+  for(var qi=0;qi<4;qi++){var need=qi<3?qPts[qi]:Math.max(0,pl.length-ptr),got=0;
+   var startSec=qi*600,span=595;
+   while(ptr<pl.length&&(qi==3||got<need)){var q=pl[ptr++];got+=q.s;
+    var tSec=startSec+Math.floor(r()*span);
+    ev.push({t:tSec,s:q.s,n:q.n,i:i})}}});
+ ev.sort(function(a,b){return a.t-b.t});var sc=[0,0];
+ ev.forEach(function(e){sc[e.i]+=e.s;e.sc=sc[0]+' - '+sc[1];var rem=(10-(Math.floor(e.t/60)%10))*60-e.t%60;e.clk=Math.floor(rem/60)+':'+pad2(rem%60)});
+ return ev.reverse()}
 
 function liveDet(g){
  var ls=getLiveItem(g.id);
@@ -1350,9 +1565,34 @@ document.addEventListener("click",function(e){
  if(d.a=="more")dcount+=3;
  if(d.a=="close")edit=null;
  if(d.a=="save"){saveSheet();return}
- if(d.a=="simlr"){startLiveRound(rd,200);return}
- if(d.a=="simr"){liveQueue=[];if(F[rd]){F[rd].forEach(function(g){if(!res[g.id])sim(g)});saveR()}draw();return}
- if(d.a=="clr"){if(F[rd]){F[rd].forEach(function(g){delete res[g.id]});saveR()}draw();return}
+  if(d.a=="simlr"){startLiveRound(rd,220);return}
+ if(d.a=="simr"){
+  liveQueue=[];
+  if(F[rd]){
+   F[rd].forEach(function(g){
+    if(liveState&&liveState.gid===g.id)liveState=null;
+    if(liveGames[g.id])delete liveGames[g.id];
+    if(!res[g.id])sim(g);
+   });
+  }
+  if(!hasAnyLive()){clearInterval(liveTimer);livePaused=false;liveMult=1}
+  saveR();
+  draw();
+  return;
+ }
+ if(d.a=="clr"){
+  if(F[rd]){
+   F[rd].forEach(function(g){
+    if(liveState&&liveState.gid===g.id)liveState=null;
+    if(liveGames[g.id])delete liveGames[g.id];
+    delete res[g.id];
+   });
+  }
+  if(!hasAnyLive()){clearInterval(liveTimer);livePaused=false;liveMult=1}
+  saveR();
+  draw();
+  return;
+ }
  if(d.a=="add"){teams.push({id:nid++,name:"New Team",code:"NEW",color:"#6b7885",off:75,def:75});saveT();reindex();draw();scrollTo(0,document.body.scrollHeight);return}
  if(d.a=="rst"){if(!rstArm){rstArm=true;clearTimeout(rstT);rstT=setTimeout(function(){rstArm=false;draw()},3500);draw();return}rstArm=false;defaults();saveT();reindex()}
  if(d.dt){var id=+d.dt;if(delArm!==id){delArm=id;clearTimeout(delT);delT=setTimeout(function(){delArm=null;draw()},3500);draw();return}delArm=null;
