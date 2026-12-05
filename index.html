@@ -647,7 +647,14 @@ function mHead(g,x){var H=TM[g.h],A=TM[g.a],hw=x&&x[0]>x[1],aw=x&&x[1]>x[0],
   :'<b>vs</b><span>Not started</span>';
 return '<div class="mh" style="'+st+'"><div class="mb">'+backBtn("back","Back")+'<span class="pill">Round '+(g.r+1)+'</span><span style="width:42px"></span></div>'
  +'<div class="mtm"><div class="side-h">'+badge(g.h)+'<div class="tn">'+esc(H.name)+'</div></div><div>'+sc+'</div><div class="side-a">'+badge(g.a)+'<div class="tn">'+esc(A.name)+'</div></div></div>'
- +'<div class="mx"><button class="chip act" data-ed="'+g.id+'">'+(x?'Edit score':'Enter score')+'</button><button class="chip" data-livesim="'+g.id+'" data-spd="400">▶ Live Sim</button><button class="chip" data-livesim="'+g.id+'" data-spd="120">⚡ Fast Live</button><button class="chip" data-sim="'+g.id+'">'+(x?'Re-simulate':'Simulate')+'</button></div><div class="mtabs">'+tabsH()+'</div>'
+  +'<div class="mx">'+(isL
+  ?'<button type="button" class="chip act" data-a="lpause">'+(livePaused?'▶ Resume':'⏸ Pause')+'</button>'
+   +'<button type="button" class="chip on" data-a="lqtr">⏭ Play Q'+liveState.qtr+'</button>'
+   +'<button type="button" class="chip'+(liveAutoQtr?' on':'')+'" data-a="lautoq">Auto Qtr: '+(liveAutoQtr?'ON':'OFF')+'</button>'
+   +[1,2,4].map(function(m){return '<button type="button" class="chip'+(liveMult===m?' on':'')+'" data-lspeed="'+m+'">'+m+'x</button>'}).join('')
+   +'<button type="button" class="chip" data-a="lfinish">Finish now</button>'
+  :'<button class="chip act" data-ed="'+g.id+'">'+(x?'Edit score':'Enter score')+'</button><button class="chip" data-livesim="'+g.id+'" data-spd="400">▶ Live Sim</button><button class="chip" data-livesim="'+g.id+'" data-spd="120">⚡ Fast Live</button><button class="chip" data-sim="'+g.id+'">'+(x?'Re-simulate':'Simulate')+'</button>'
+ )+'</div><div class="mtabs">'+tabsH()+'</div>'
  +'<div class="cb'+((typeof scrollY!="undefined"&&scrollY>150)?' on':'')+'" id="cb" style="'+st+'"><div class="cbm">'+backBtn("back","Back")+'<span class="sp"></span>'+badge(g.h)+'<div class="cbs">'+scCompact+'</div>'+badge(g.a)+'<span class="sp"></span><span style="width:42px"></span></div><div class="mtabs">'+tabsH()+'</div></div>'}
 function av(t,p,big){return '<div class="pa"><div class="av" style="background:'+TM[t].color+'">'+p.no+'</div><i class="rt" style="background:'+rcol(rate(p))+'">'+rate(p)+'</i><b>'+p.n+'</b></div>'}
 function viewDetails0(g,d){var isL=liveState&&liveState.gid===g.id;if(isL)d=liveDet(g);var H=TM[g.h],A=TM[g.a],h='<button class="card gc rl" data-goto="'+g.r+'"><svg class="eli" viewBox="0 0 40 40" fill="none" stroke="#ff6a1a" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M8 28C14 8 28 4 34 10"/><path d="M6 20c8 4 18 0 28-8"/><path d="M12 34c4-10 14-16 24-14"/></svg><span>Basketball, Euroleague, Round '+(g.r+1)+'</span><b>›</b></button>';
@@ -825,7 +832,7 @@ function liveCtrlHtml(g){
 }
 function viewMatch(){var g=GM[mv];if(!g){mv=null;return viewGames()}if(cmpv)return viewCmp();var isL=liveState&&liveState.gid===g.id,x=isL?liveState.score:res[g.id],d=isL?liveDet(g):det(g),no='<p class="note">Available after the game is played.</p>',
  b=mt=="box"?(d?viewBox(g,d):no):mt=="stats"?(d?viewStats(g,d):no):mt=="stand"?viewMStand(g):mt=="games"?viewMGames(g):viewDetails(g,d);
- return mHead(g,x)+liveCtrlHtml(g)+'<div id="mb2" style="padding-top:12px">'+b+'</div>'}
+ return mHead(g,x)+'<div id="mb2" style="padding-top:12px">'+b+'</div>'}
 function onScroll(){var sy=typeof scrollY!="undefined"?scrollY:0,mp=Math.max(0,Math.min(1,sy/150));
  document.documentElement.style.setProperty("--mp",mp.toFixed(3));
  var c=document.getElementById("cb");if(c)c.classList.toggle("on",!!mv&&sy>150);setSh()}
