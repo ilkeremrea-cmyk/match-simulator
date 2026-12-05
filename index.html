@@ -622,13 +622,14 @@ function triggerMomentumReveal(){
 function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
  var prog=isL?Math.max(0,Math.min(1,liveState.curSec/2400)):1;
  var steps=Math.max(0,Math.min(40,Math.floor(prog*40)));
- var fullLead=(isL&&liveState.finalD&&liveState.finalD.lead)?liveState.finalD.lead:(d.lead||[0]);
+ var fullLead=d.lead||[0];
+ var scaleLead=isL?((liveState.finalD&&liveState.finalD.lead)||(det(g,liveState.finalScore)||{}).lead||fullLead):fullLead;
  var L=isL?fullLead.slice(0,steps+1):fullLead;
  if(!L.length)L=[0];
  var mx=Math.max(10,Math.max.apply(null,scaleLead.map(Math.abs))),W=300,mid=70;
- var mx=Math.max(10,Math.max.apply(null,fullLead.map(Math.abs))),W=300,mid=70;
+ var X=function(i){return(i/40*W).toFixed(1)},Y=function(v){return(mid-v/mx*mid).toFixed(1)};
  var curX=X(steps);
- var curX=X(isL?steps:40);
+ function area(f){var p='M0 '+mid;L.forEach(function(v,i){p+=' L'+X(i)+' '+Y(f(v))});p+=' L'+curX+' '+mid+'Z';return p}
  var activeChart=isL
   ?'<clipPath id="lc"><rect x="0" y="0" width="'+curX+'" height="140"/></clipPath>'
    +'<g clip-path="url(#lc)"><g><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/></g>'
@@ -715,7 +716,7 @@ function liveDet(g){
    });
   });
  });
-  var st=base.st.map(function(s,i){
+ var st=base.st.map(function(s,i){
   var pSum=pl[i].reduce(function(acc,p){
    acc.m2+=p.fgm-p.tpm;acc.a2+=p.fga-p.tpa;acc.m3+=p.tpm;acc.a3+=p.tpa;
    acc.mf+=p.ftm;acc.af+=p.fta;acc.reb+=p.reb;acc.oreb+=p.or;
@@ -724,8 +725,8 @@ function liveDet(g){
   },{m2:0,a2:0,m3:0,a3:0,mf:0,af:0,reb:0,oreb:0,ast:0,stl:0,blk:0,to:0,pf:0});
   return Object.assign({},s,pSum,{tmo:Math.min(s.tmo,Math.floor(frac*(s.tmo+1)))});
  });
- var stepCount=Math.max(0,Math.min(40,Math.floor(frac*40)));
- var leadArr=base.lead.slice(0,stepCount+1);
+ var stepCount=Math.max(1,Math.min(40,Math.floor(frac*40)));
+ var leadArr=(liveState.leadHistory&&liveState.leadHistory.length)?liveState.leadHistory.slice(0,stepCount+1):base.lead.slice(0,stepCount+1);
  return Object.assign({},base,{q:q,pl:pl,st:st,lead:leadArr});
 }
 function restartLiveInterval(){
