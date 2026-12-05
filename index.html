@@ -609,10 +609,24 @@ function det(g){var x=res[g.id];if(!x)return null;var r=rg(hs(g.id+":"+x[0]+":"+
   as=split(s.ast,jit([4,4,2,3,3,2,2,1,1]),r),sl=split(s.stl,jit([2,2,1,2,1,1,1,1,1]),r),bk=split(s.blk,jit([1,1,1,1,3,1,1,1,2]),r),tv=split(s.to,jit([3,3,2,2,2,1,1,1,1]),r),pf=split(s.pf,jit([2,2,2,2,2,2,2,2,2]),r),o=[];
   for(var j=0;j<9;j++)o.push({n:"Player "+(j+1),no:1+Math.floor(r()*98),pos:posn(j),starter:j<5,min:mn[j],pts:3*a3[j]+2*b2[j]+cf[j],reb:orb[j]+drb[j],ast:as[j],stl:sl[j],blk:bk[j],tov:tv[j],pf:pf[j],or:orb[j],dr:drb[j],fgm:a3[j]+b2[j],fga:a3[j]+b2[j]+x3[j]+x2[j],tpm:a3[j],tpa:a3[j]+x3[j],ftm:cf[j],fta:cf[j]+xf[j],pm:Math.round(mg*mn[j]/40*.9+(r()-.5)*8)});return o});
  return{q:q,lead:lead,st:st,pl:pl,mp:[MH,MA]}}
-function momentum(g,d){var L=d.lead,mx=Math.max(10,Math.max.apply(null,L.map(Math.abs))),W=300,mid=70,X=function(i){return(i/40*W).toFixed(1)},Y=function(v){return(mid-v/mx*mid).toFixed(1)};
- function area(f){var p='M0 '+mid;L.forEach(function(v,i){p+=' L'+X(i)+' '+Y(f(v))});return p+' L'+W+' '+mid+'Z'}
- return '<div class="mc"><svg viewBox="0 0 300 140" preserveAspectRatio="none" role="img" aria-label="Point margin chart"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
- +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>'
+function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
+ var prog=isL?Math.max(0,Math.min(1,liveState.curSec/2400)):1;
+ var steps=Math.max(0,Math.min(40,Math.round(prog*40)));
+ var L=d.lead.slice(0,steps+1);if(!L.length)L=[0];
+ var mx=Math.max(10,Math.max.apply(null,d.lead.map(Math.abs))),W=300,mid=70;
+ var X=function(i){return(i/40*W).toFixed(1)},Y=function(v){return(mid-v/mx*mid).toFixed(1)};
+ var curX=X(prog*40),curY=Y(L[L.length-1]);
+ function area(f){var p='M0 '+mid;L.forEach(function(v,i){p+=' L'+X(i)+' '+Y(f(v))});p+=' L'+curX+' '+mid+'Z';return p}
+ var liveMarker=isL?'<clipPath id="lc"><rect x="0" y="0" width="'+curX+'" height="140"/></clipPath>'
+  +'<g clip-path="url(#lc)"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
+  +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/></g>'
+  +'<line x1="'+curX+'" x2="'+curX+'" y1="0" y2="140" stroke="#e0483e" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+  +'<circle cx="'+curX+'" cy="'+curY+'" r="4" fill="#e0483e"/>'
+  :'<rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
+  +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>';
+ return '<div class="mc"><svg viewBox="0 0 300 140" preserveAspectRatio="none" role="img" aria-label="Point margin chart">'
+ +'<rect width="'+W+'" height="140" fill="rgba(128,128,128,.12)"/>'
+ +'<defs>'+liveMarker+'</defs>'+(isL?'':liveMarker)
  +[10,20,30].map(function(i){return '<line x1="'+X(i)+'" x2="'+X(i)+'" y1="0" y2="140" stroke="#0b1012" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'}).join('')
  +'</svg><div class="ml"><span>'+mx+'</span><span>0</span><span>'+mx+'</span></div></div>'}
 function rate(o){return Math.min(9.9,5.6+o.pts*.09+o.reb*.07+o.ast*.1+o.stl*.2+o.blk*.2).toFixed(1)}
@@ -707,10 +721,32 @@ function restartLiveInterval(){
 }
 function startLiveSim(gid,speedMs){
  var g=find(gid);if(!g)return;
- var finalD=det(g),events=pbp(g,finalD).reverse();
+ var hadRes=!!res[gid];
+ if(!hadRes)sim(g);
+ var savedScore=res[gid].slice();
+ var finalD=det(g),events=pbp(g,finalD).sort(function(a,b){return a.t-b.t});
+ if(!hadRes)delete res[gid];
  liveBaseMs=speedMs||400;liveMult=1;livePaused=false;
- liveState={gid:gid,events:events,idx:0,curSec:0,score:[0,0],qtr:1,timeStr:"10:00 Q1",finalD:finalD};
+ liveState={gid:gid,events:events,idx:0,curSec:0,score:[0,0],finalScore:savedScore,qtr:1,timeStr:"10:00 Q1",finalD:finalD};
  mv=gid;mt="details";draw();restartLiveInterval();
+}
+function playNextQuarter(){
+ if(!liveState)return;
+ var targetSec=Math.min(2400,liveState.qtr*600);
+ while(liveState.curSec<targetSec){
+  liveState.curSec+=10;
+  while(liveState.idx<liveState.events.length&&liveState.events[liveState.idx].t<=liveState.curSec){
+   var ev=liveState.events[liveState.idx];
+   liveState.score[ev.i]+=ev.s;
+   liveState.idx++;
+  }
+ }
+ var qSec=liveState.curSec%600;
+ liveState.qtr=Math.min(4,Math.floor((liveState.curSec-1)/600)+1);
+ var remSec=qSec===0?0:600-qSec;
+ liveState.timeStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
+ if(liveState.curSec>=2400){finishLiveNow();return}
+ livePaused=true;clearInterval(liveTimer);draw();
 }
 function updateLiveUI(){
  if(!liveState)return;
@@ -760,6 +796,7 @@ function liveCtrlHtml(g){
  if(!liveState||liveState.gid!==g.id)return '';
  return '<div class="mx" id="liveCtrls">'
   +'<button type="button" class="chip act" data-a="lpause">'+(livePaused?'▶ Resume':'⏸ Pause')+'</button>'
+  +'<button type="button" class="chip on" data-a="lqtr">⏭ Play Q'+liveState.qtr+'</button>'
   +[1,2,4].map(function(m){return '<button type="button" class="chip'+(liveMult===m?' on':'')+'" data-lspeed="'+m+'">'+m+'x</button>'}).join('')
   +'<button type="button" class="chip" data-a="lfinish">Finish now</button>'
   +'</div>';
@@ -851,10 +888,16 @@ function viewOver(){var tot=0,pl=allG().length;F.forEach(function(rr){tot+=rr.le
  h+='<div class="card gc"><div class="gh">Team of the Round</div><div class="rc2"><button class="chip" data-tor="-1" aria-label="Previous round">‹</button><select id="tor" class="sel" aria-label="Round">'+opt+'</select><button class="chip" data-tor="1" aria-label="Next round">›</button></div>';
  h+=best.length?'<div class="court"><svg viewBox="0 0 100 90" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width=".5" vector-effect="non-scaling-stroke"><rect x="1" y="1" width="98" height="88"/><rect x="34" y="1" width="32" height="40"/><path d="M38 41A12 12 0 0 0 62 41"/><path d="M8 1V22A42 42 0 0 0 92 22V1"/><circle cx="50" cy="9" r="3"/><path d="M44 5H56"/></g></svg>'+best.map(function(o,i){return '<div class="cp" style="left:'+TOFF[i][0]+'%;top:'+TOFF[i][1]+'%"><span class="av" style="background:'+TM[o.t].color+'">'+o.p.no+'</span><i class="rt2" style="background:'+rcol(o.r)+'">'+o.r.toFixed(1)+'</i><b>'+esc(o.p.n)+'</b></div>'}).join('')+'</div>':'<p class="note">No games played in this round.</p>';
  return h+'</div>'+titlesCard()+'<p class="note">Player names are placeholders.</p>'}
-function pbp(g,d){var r=rg(hs(g.id+":pbp:"+res[g.id].join("-"))),ev=[];
+function pbp(g,d){var scArr=(liveState&&liveState.gid===g.id&&liveState.finalScore)?liveState.finalScore:res[g.id];
+ var r=rg(hs(g.id+":pbp:"+scArr.join("-"))),ev=[];
  [0,1].forEach(function(i){var pl=[];d.pl[i].forEach(function(p){var left=p.pts;while(left>0){var s=left>=3&&r()<.28?3:left>=2&&r()<.78?2:1;pl.push({s:s,n:p.n,i:i});left-=s}});
   for(var k=pl.length-1;k>0;k--){var j=Math.floor(r()*(k+1)),tmp=pl[k];pl[k]=pl[j];pl[j]=tmp}
-  var mp=d.mp[i],ptr=0;for(var m=0;m<40;m++){var tg=mp[m],acc=0;while(ptr<pl.length&&(acc<tg||m==39)){var q=pl[ptr++];acc+=q.s;ev.push({t:m*60+Math.floor(r()*60),s:q.s,n:q.n,i:i})}}});
+  var qPts=d.q[i]||[0,0,0,0],ptr=0;
+  for(var qi=0;qi<4;qi++){var need=qi<3?qPts[qi]:Math.max(0,pl.length-ptr),got=0;
+   var startSec=qi*600,span=595;
+   while(ptr<pl.length&&(qi==3||got<need)){var q=pl[ptr++];got+=q.s;
+    var tSec=startSec+Math.floor(r()*span);
+    ev.push({t:tSec,s:q.s,n:q.n,i:i})}}});
  ev.sort(function(a,b){return a.t-b.t});var sc=[0,0];
  ev.forEach(function(e){sc[e.i]+=e.s;e.sc=sc[0]+' - '+sc[1];var rem=(10-(Math.floor(e.t/60)%10))*60-e.t%60;e.clk=Math.floor(rem/60)+':'+pad2(rem%60)});
  return ev.reverse()}
@@ -1001,7 +1044,8 @@ if(d.pq){
  else if(d.rs!==undefined){var fl=flipSnap();rd=+d.rs;rdOpen=false;draw();flipRun(fl);return}
  else if(d.t){rdOpen=false;tab=d.t}else if(d.m)menuOpen=!menuOpen;else if(d.v){view=d.v;menuOpen=false}else if(d.f)flt=d.f;else if(d.r)rd=Math.max(0,Math.min(R-1,rd+ +d.r));
  else if(d.livesim){startLiveSim(d.livesim,+d.spd||400);return}
- else if(d.a=="lpause"){toggleLivePause();return}
+else if(d.a=="lpause"){toggleLivePause();return}
+ else if(d.a=="lqtr"){playNextQuarter();return}
  else if(d.lspeed){setLiveSpeed(+d.lspeed);return}
  else if(d.a=="lfinish"){finishLiveNow();return}
  else if(d.sim){sim(find(d.sim));saveR();edit=null}else if(d.del){delete res[d.del];saveR();edit=null}
