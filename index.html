@@ -300,7 +300,8 @@ header{position:sticky;top:-96px;z-index:30}
 @keyframes shin{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
 .enR{animation:inR .3s cubic-bezier(.22,.8,.3,1)}.enL{animation:inL .3s cubic-bezier(.22,.8,.3,1)}
 .wrap{overflow-x:clip}
-.na .mc svg{animation:reveal 1.5s cubic-bezier(.4,0,.6,1) .2s both}
+.na .mc svg{animation:none}
+.na .mc path.m-area{animation:reveal 1.5s cubic-bezier(.4,0,.6,1) .2s both}
 nav button,.mtabs button{position:relative}
 nav button.on,.mtabs button.on{border-bottom-color:transparent}
 nav button.on::after,.mtabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--tx)}
@@ -617,13 +618,6 @@ function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
  var X=function(i){return(i/40*W).toFixed(1)},Y=function(v){return(mid-v/mx*mid).toFixed(1)};
  var curX=X(prog*40),curY=Y(L[L.length-1]);
  function area(f){var p='M0 '+mid;L.forEach(function(v,i){p+=' L'+X(i)+' '+Y(f(v))});p+=' L'+curX+' '+mid+'Z';return p}
- var liveMarker=isL?'<clipPath id="lc"><rect x="0" y="0" width="'+curX+'" height="140"/></clipPath>'
-  +'<g clip-path="url(#lc)"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
-  +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/></g>'
-  +'<line x1="'+curX+'" x2="'+curX+'" y1="0" y2="140" stroke="#e0483e" stroke-width="2" vector-effect="non-scaling-stroke"/>'
-  +'<circle cx="'+curX+'" cy="'+curY+'" r="4" fill="#e0483e"/>'
-  :'<rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
-  +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>';
    var activeChart=isL
   ?'<clipPath id="lc"><rect x="0" y="0" width="'+curX+'" height="140"/></clipPath>'
    +'<g clip-path="url(#lc)"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
@@ -631,7 +625,7 @@ function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
    +'<line x1="'+curX+'" x2="'+curX+'" y1="2" y2="140" stroke="#e0483e" stroke-width="2.2" vector-effect="non-scaling-stroke"/>'
    +'<circle cx="'+curX+'" cy="3" r="4.5" fill="var(--card)" stroke="#e0483e" stroke-width="2.4"/>'
   :'<rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
-   +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>';
+   +'<path class="m-area" d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path class="m-area" d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>';
  return '<div class="mc"><svg viewBox="0 0 300 140" preserveAspectRatio="none" role="img" aria-label="Point margin chart">'
  +'<rect width="'+W+'" height="140" fill="rgba(128,128,128,.12)"/>'
  +activeChart
