@@ -610,18 +610,19 @@ function det(g,overrideScore){var x=overrideScore||res[g.id];if(!x)return null;v
 function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
  var prog=isL?Math.max(0,Math.min(1,liveState.curSec/2400)):1;
  var steps=Math.max(0,Math.min(40,Math.floor(prog*40)));
- var L=d.lead.slice(0,steps+1);if(!L.length)L=[0];
- if(isL&&liveState.leadHistory&&liveState.leadHistory.length){L=liveState.leadHistory.slice(0,steps+1)}
- var mx=Math.max(10,Math.max.apply(null,d.lead.map(Math.abs).concat(L.map(Math.abs)))),W=300,mid=70;
+ var fullLead=d.lead||[0];
+ var L=isL?fullLead.slice(0,steps+1):fullLead;
+ if(!L.length)L=[0];
+ var mx=Math.max(10,Math.max.apply(null,fullLead.map(Math.abs))),W=300,mid=70;
  var X=function(i){return(i/40*W).toFixed(1)},Y=function(v){return(mid-v/mx*mid).toFixed(1)};
- var curX=X(steps),curY=Y(L[L.length-1]);
+ var curX=X(steps);
  function area(f){var p='M0 '+mid;L.forEach(function(v,i){p+=' L'+X(i)+' '+Y(f(v))});p+=' L'+curX+' '+mid+'Z';return p}
  var activeChart=isL
   ?'<clipPath id="lc"><rect x="0" y="0" width="'+curX+'" height="140"/></clipPath>'
-   +'<g clip-path="url(#lc)"><g class="m-bg"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/></g>'
-   +'<path class="m-area" d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path class="m-area" d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/></g>'
+   +'<g clip-path="url(#lc)"><g><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/></g>'
+   +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/></g>'
    +'<line x1="'+curX+'" x2="'+curX+'" y1="0" y2="140" stroke="#e0483e" stroke-width="2" vector-effect="non-scaling-stroke"/>'
-   +'<circle cx="'+curX+'" cy="'+curY+'" r="4" fill="#161e24" stroke="#e0483e" stroke-width="2.2" vector-effect="non-scaling-stroke"/>'
+   +'<circle cx="'+curX+'" cy="6" r="4" fill="#e0483e" stroke="#161e24" stroke-width="1.8" vector-effect="non-scaling-stroke"/>'
   :'<g class="m-bg"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/></g>'
    +'<path class="m-area" d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path class="m-area" d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>';
  return '<div class="mc"><svg viewBox="0 0 300 140" preserveAspectRatio="none" role="img" aria-label="Point margin chart">'
@@ -1038,7 +1039,7 @@ function viewCmp(){var g=GM[mv];if(!g){cmpv=false;return viewGames()}if(cmpA==nu
    return '<div class="cr2"><span class="cv"><b class="'+(wa?'pl2':'')+'">'+fm(va)+'</b></span><span class="cl3">'+(r[4]?'<button class="inf" data-info="'+esc(r[4])+'">'+r[0]+' ⓘ</button>':r[0])+'</span><span class="cv r"><b class="'+(wb?'pl2':'')+'">'+fm(vb)+'</b></span></div>'}).join('')+'</div>'});
  return h+'<p class="note">Averages are calculated from played games this season.</p></div>'}
 function cmpHtml(g){return '<div class="card gc cmpc2"><span class="cbd">'+badge(g.h)+'</span><button class="cmpb" data-cmp="1">Compare teams</button><span class="cbd">'+badge(g.a)+'</span></div>'}
-function draw(){if(mv!==pmv)cmpv=false;var rk0=mv?(res[mv]||[]).join("-"):"",nv=fresh||mv!==pmv||mt!==pmt||tab!==ptab||(mv&&rk0!==prk);fresh=false;pmv=mv;pmt=mt;ptab=tab;prk=rk0;var bd0=document.body;if(bd0&&bd0.classList)bd0.classList.toggle("na",!!nv);if(bd0&&bd0.classList)bd0.classList.toggle("bdx",bdFlag=="kon");
+function draw(){if(mv!==pmv)cmpv=false;var rk0=mv?(res[mv]||[]).join("-"):"",nv=!liveState&&(fresh||mv!==pmv||mt!==pmt||tab!==ptab||(mv&&rk0!==prk));fresh=false;pmv=mv;pmt=mt;ptab=tab;prk=rk0;var bd0=document.body;if(bd0&&bd0.classList)bd0.classList.toggle("na",!!nv);if(bd0&&bd0.classList)bd0.classList.toggle("bdx",bdFlag=="kon");
  document.querySelector("header").style.display=mv?"none":"";var bs0=document.querySelector(".bxs"),sx=bs0?bs0.scrollLeft:0,fl=flipSnap();document.getElementById("m").innerHTML=(mv?viewMatch():tab=="over"?viewOver():tab=="stats"?viewLStats():tab=="stand"?viewStand():tab=="teams"?viewTeams():viewGames())+sheet();onScroll();anim();flipRun(fl);ringAnim();if(sx){var bs1=document.querySelector(".bxs");if(bs1)bs1.scrollLeft=sx}if(bdFlag){var sw0=document.querySelector(".sw");if(sw0&&sw0.classList)sw0.classList.add(bdFlag);bdFlag=""}setSh();if(tOpen){var tq0=document.getElementById("tq");if(tq0&&tq0.focus){tq0.focus();if(tq0.select)tq0.select()}}if(edit){var f0=document.getElementById("s0");if(f0){f0.focus();f0.select()}}
  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t==tab)});saveState()}
 function nk(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"")}
