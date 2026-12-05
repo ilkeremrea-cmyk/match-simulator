@@ -197,7 +197,7 @@ td.tm{white-space:nowrap}
 .pchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--line);color:var(--tx);border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .pchip.on{background:var(--chipOn);color:var(--chipOnTx);border-color:transparent}.pchip .av{width:28px;height:28px;font-size:10px;border-width:1.5px}.pchip .b{width:18px;height:18px;font-size:6px;border-width:1px}
 .mh{margin:-12px -12px 0;padding:14px 16px 0;overflow:hidden;position:relative}
-.mh::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:var(--mh-grad,none);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 calc(100% - 14px),transparent 100%)}
+.mh::before{content:"";position:absolute;top:0;left:0;right:0;height:285px;pointer-events:none;z-index:0;background:var(--mh-grad,none);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%)}
 .mh>*:not(.cb){position:relative;z-index:1}
 .mb{display:flex;justify-content:space-between;align-items:center}
 .pill{background:rgba(128,128,128,.25);border-radius:999px;padding:8px 18px;font-size:15px;font-weight:700}
@@ -640,7 +640,7 @@ function rcol(v){return v>=8?"#2fb5c8":v>=7?"#44bd50":v>=6.5?"#d9b72b":"#e2833a"
 var bx=1,bd=false;
 function tabsH(){return [["details","Details"],["box","Box score"],["stats","Statistics"],["stand","Standings"],["games","Games"]].map(function(o){return '<button class="'+(mt==o[0]?'on':'')+'" data-mt="'+o[0]+'">'+o[1]+'</button>'}).join('')}
 function mHead(g,x){var H=TM[g.h],A=TM[g.a],hw=x&&x[0]>x[1],aw=x&&x[1]>x[0],
- grad='linear-gradient(180deg,rgba(14,20,25,.15) 0%,rgba(14,20,25,.45) 78%,var(--bg) 100%),linear-gradient(90deg,color-mix(in srgb,'+H.color+' 55%,var(--bg)),var(--bg) 50%,color-mix(in srgb,'+A.color+' 55%,var(--bg)))',
+ grad='linear-gradient(180deg,rgba(14,20,25,.12) 0%,rgba(14,20,25,.25) 75%,var(--bg) 100%),linear-gradient(90deg,color-mix(in srgb,'+H.color+' 65%,var(--bg)),var(--bg) 50%,color-mix(in srgb,'+A.color+' 65%,var(--bg)))',
  st='background:var(--bg);--mh-grad:'+grad,
  sc=x?'<div class="sc2"><span class="'+(hw?'':'lo')+'">'+x[0]+'</span><i>-</i><span class="'+(aw?'':'lo')+'">'+x[1]+'</span></div><div class="fin">Finished</div>'
   :'<div class="sc2"><i>vs</i></div><div class="fin">Not started</div>',
