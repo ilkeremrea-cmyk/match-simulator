@@ -612,17 +612,16 @@ function det(g){var x=res[g.id];if(!x)return null;var r=rg(hs(g.id+":"+x[0]+":"+
  return{q:q,lead:lead,st:st,pl:pl,mp:[MH,MA]}}
 function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
  var prog=isL?Math.max(0,Math.min(1,liveState.curSec/2400)):1;
- var steps=Math.max(0,Math.min(40,Math.round(prog*40)));
+ var steps=Math.max(0,Math.min(40,Math.floor(prog*40)));
  var L=d.lead.slice(0,steps+1);if(!L.length)L=[0];
  var mx=Math.max(10,Math.max.apply(null,d.lead.map(Math.abs))),W=300,mid=70;
  var X=function(i){return(i/40*W).toFixed(1)},Y=function(v){return(mid-v/mx*mid).toFixed(1)};
- var curX=X(prog*40),curY=Y(L[L.length-1]);
+ var curX=X(steps),curY=Y(L[L.length-1]);
  function area(f){var p='M0 '+mid;L.forEach(function(v,i){p+=' L'+X(i)+' '+Y(f(v))});p+=' L'+curX+' '+mid+'Z';return p}
-   var activeChart=isL
-    ?'<clipPath id="lc"><rect x="0" y="0" width="'+curX+'" height="140"/></clipPath>'
+ var activeChart=isL
+  ?'<clipPath id="lc"><rect x="0" y="0" width="'+curX+'" height="140"/></clipPath>'
    +'<g clip-path="url(#lc)"><g class="m-bg"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/></g>'
    +'<path class="m-area" d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path class="m-area" d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/></g>'
-         +'<circle cx="2" cy="138" r="3" fill="#161e24" stroke="#45c151" stroke-width="2" vector-effect="non-scaling-stroke"/>'
    +'<line x1="'+curX+'" x2="'+curX+'" y1="0" y2="140" stroke="#e0483e" stroke-width="2" vector-effect="non-scaling-stroke"/>'
    +'<circle cx="'+curX+'" cy="4" r="3.5" fill="#161e24" stroke="#e0483e" stroke-width="2.2" vector-effect="non-scaling-stroke"/>'
     :'<g class="m-bg"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/></g>'
