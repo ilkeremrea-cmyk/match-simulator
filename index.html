@@ -724,7 +724,7 @@ function tabsH(){return [["details","Details"],["box","Box score"],["stats","Sta
 function mHead(g,x){var H=TM[g.h],A=TM[g.a],hw=x&&x[0]>x[1],aw=x&&x[1]>x[0],
  bg='linear-gradient(180deg,transparent 40%,var(--bg) 100%),linear-gradient(90deg,color-mix(in srgb,'+H.color+' 60%,var(--bg)),var(--bg) 50%,color-mix(in srgb,'+A.color+' 60%,var(--bg)))',
  st='background:var(--bg);background:'+bg,
- isL=liveState&&liveState.gid===g.id,
+ isL=liveState&&liveState.gid===g.id&&liveState.curSec<2400,
  sc=isL?'<div class="sc2"><span style="color:#e0483e">'+x[0]+'</span><i style="color:#e0483e">-</i><span style="color:#e0483e">'+x[1]+'</span></div><div class="fin"><span style="color:#e0483e;font-weight:700">● LIVE '+liveState.timeStr+'</span></div>'
   :x?'<div class="sc2"><span class="'+(hw?'':'lo')+'">'+x[0]+'</span><i>-</i><span class="'+(aw?'':'lo')+'">'+x[1]+'</span></div><div class="fin">Finished</div>'
   :'<div class="sc2"><i>vs</i></div><div class="fin">Not started</div>',
@@ -744,7 +744,7 @@ return '<div class="mh" style="'+st+'"><div class="mb">'+backBtn("back","Back")+
  +'<div class="cb'+((typeof scrollY!="undefined"&&scrollY>150)?' on':'')+'" id="cb" style="'+st+'"><div class="cbm">'+backBtn("back","Back")+'<span class="sp"></span>'+badge(g.h)+'<div class="cbs">'+scCompact+'</div>'+badge(g.a)+'<span class="sp"></span><span style="width:42px"></span></div><div class="mtabs">'+tabsH()+'</div></div>'}
 
 function av(t,p,big){return '<div class="pa"><div class="av" style="background:'+TM[t].color+'">'+p.no+'</div><i class="rt" style="background:'+rcol(rate(p))+'">'+rate(p)+'</i><b>'+p.n+'</b></div>'}
-function viewDetails0(g,d){var isL=liveState&&liveState.gid===g.id;if(isL)d=liveDet(g);var h='<button type="button" class="card gc rl" data-goto="'+g.r+'"><svg class="eli" viewBox="0 0 40 40" fill="none" stroke="#ff6a1a" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M8 28C14 8 28 4 34 10"/><path d="M6 20c8 4 18 0 28-8"/><path d="M12 34c4-10 14-16 24-14"/></svg><span>Basketball, Euroleague, Round '+(g.r+1)+'</span><b>›</b></button>';
+function viewDetails0(g,d){var isL=liveState&&liveState.gid===g.id&&liveState.curSec<2400;if(isL)d=liveDet(g);var h='<button type="button" class="card gc rl" data-goto="'+g.r+'"><svg class="eli" viewBox="0 0 40 40" fill="none" stroke="#ff6a1a" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M8 28C14 8 28 4 34 10"/><path d="M6 20c8 4 18 0 28-8"/><path d="M12 34c4-10 14-16 24-14"/></svg><span>Basketball, Euroleague, Round '+(g.r+1)+'</span><b>›</b></button>';
  if(!d)return h+'<p class="note">This game has not been played yet. Enter or simulate a score; stats are generated from the score.</p>';
  h+='<div class="card gc mo">'+momentum(g,d)+'<div class="mf"><span>Round '+(g.r+1)+'</span><span>'+(isL?liveState.timeStr:'FT')+'</span></div></div>';
  h+='<div class="card gc qs"><table class="dt"><tr><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>'+[0,1].map(function(i){return '<tr class="'+(i?'lo':'')+'">'+d.q[i].map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>';
@@ -755,7 +755,7 @@ function viewDetails0(g,d){var isL=liveState&&liveState.gid===g.id;if(isL)d=live
  return h+'<p class="note">Quarter scores, momentum, stats and box score are generated automatically from the final score.</p>'}
 
 function ring(p,lead,col,dim){var c=2*Math.PI*22;return '<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(128,128,128,.25)" stroke-width="4"/><circle cx="28" cy="28" r="22" fill="none" stroke="'+(lead?col:dim)+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(c*p/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">'+p+'%</text></svg>'}
-function viewStats0(g,d){var isL=liveState&&liveState.gid===g.id;if(isL)d=liveDet(g);var a=d.st[0],b=d.st[1],L=d.lead,pc=function(m,t){return t?Math.round(m/t*100):0},GR="#45c151",PU="#7983fc",
+function viewStats0(g,d){var isL=liveState&&liveState.gid===g.id&&liveState.curSec<2400;if(isL)d=liveDet(g);var a=d.st[0],b=d.st[1],L=d.lead,pc=function(m,t){return t?Math.round(m/t*100):0},GR="#45c151",PU="#7983fc",
  rg4=[["Free throws",a.mf,a.af,b.mf,b.af],["2 pointers",a.m2,a.a2,b.m2,b.a2],["3 pointers",a.m3,a.a3,b.m3,b.a3],["Field goals",a.m2+a.m3,a.a2+a.a3,b.m2+b.m3,b.a2+b.a3]],
  h='<div class="card gc">'+rg4.map(function(r){var pa=pc(r[1],r[2]),pb=pc(r[3],r[4]);return '<div class="rr"><span>'+r[1]+'/'+r[2]+'</span>'+ring(pa,pa>=pb,GR,"#2f5a37")+'<b>'+r[0]+'</b>'+ring(pb,pb>pa,PU,"#363b6b")+'<span>'+r[3]+'/'+r[4]+'</span></div>'}).join('')+'</div>';
  function thick(l,x,y){var w=x+y?Math.round(x/(x+y)*100):50;return '<div class="th"><b class="pl" style="background:#6bbf61">'+x+'</b><span>'+l+'</span><b class="pl" style="background:#7d83f7">'+y+'</b></div><div class="tb2"><i style="width:'+w+'%;background:'+GR+'"></i><i style="width:'+(100-w)+'%;background:'+PU+'"></i></div>'}
@@ -814,7 +814,7 @@ function startLiveSim(gid,speedMs,keepView){
 }
 
 function syncItemClockAndScore(ls){
- var sec=Math.min(2400,ls.curSec);
+ var sec=Math.max(0,Math.min(2400,ls.curSec));
  var qIdx=Math.min(3,Math.floor(sec/600));
  var qFrac=(sec%600)/600;
  if(sec>=2400)qFrac=1;
@@ -829,11 +829,22 @@ function syncItemClockAndScore(ls){
   ls.timeStr="0:00 Q4";
   return;
  }
- var nextQ=Math.min(4,Math.floor(sec/600)+1);
- var remSec=600-(sec%600);
- if(remSec===600)remSec=10;
- ls.qtr=nextQ;
- ls.timeStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+nextQ;
+ var curQ=Math.min(4,Math.floor(sec/600)+1);
+ var elapsedInQ=sec%600;
+ var remSec=Math.max(0,600-elapsedInQ);
+ ls.qtr=curQ;
+ ls.timeStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+curQ;
+}
+
+function finalizeLiveMatch(ls){
+ if(!ls)return;
+ clearInterval(liveTimer);
+ liveTimer=null;
+ res[ls.gid]=ls.finalScore.slice();
+ saveR();
+ liveState=null;
+ livePaused=false;
+ liveMult=1;
 }
 
 function advanceItemToQuarterEnd(ls){
@@ -841,8 +852,7 @@ function advanceItemToQuarterEnd(ls){
  ls.curSec=targetSec;
  syncItemClockAndScore(ls);
  if(ls.curSec>=2400){
-  res[ls.gid]=ls.finalScore.slice();
-  saveR();
+  finalizeLiveMatch(ls);
   return true;
  }
  return false;
@@ -850,9 +860,7 @@ function advanceItemToQuarterEnd(ls){
 
 function playNextQuarter(){
  if(!liveState)return;
- if(advanceItemToQuarterEnd(liveState)){
-  liveState=null;clearInterval(liveTimer);liveTimer=null;livePaused=false;liveMult=1;draw();return;
- }
+ if(advanceItemToQuarterEnd(liveState)){draw();return}
  livePaused=true;clearInterval(liveTimer);liveTimer=null;draw();
 }
 
@@ -861,8 +869,7 @@ function stepSingleItem(ls){
  ls.curSec=Math.min(2400,ls.curSec+10);
  syncItemClockAndScore(ls);
  if(ls.curSec>=2400){
-  res[ls.gid]=ls.finalScore.slice();
-  saveR();
+  finalizeLiveMatch(ls);
   return "done";
  }
  var hitQtrEnd=!liveAutoQtr&&(ls.curSec%600===0);
@@ -877,7 +884,7 @@ function stepSingleItem(ls){
 function stepLiveSim(){
  if(!liveState||livePaused)return;
  var st1=stepSingleItem(liveState);
- if(st1==="done"){liveState=null;clearInterval(liveTimer);liveTimer=null;livePaused=false;liveMult=1;draw();return}
+ if(st1==="done"){draw();return}
  if(st1==="qtrPause"){livePaused=true;clearInterval(liveTimer);liveTimer=null;draw();return}
  draw();
 }
@@ -901,17 +908,11 @@ function setLiveSpeed(mult){
 
 function finishLiveNow(){
  if(!liveState)return;
- clearInterval(liveTimer);
- liveTimer=null;
- if(!res[liveState.gid])res[liveState.gid]=liveState.finalScore.slice();
- liveState=null;
- saveR();
- livePaused=false;
- liveMult=1;
+ finalizeLiveMatch(liveState);
  draw();
 }
 
-function viewMatch(){var g=GM[mv];if(!g){mv=null;return viewGames()}if(cmpv)return viewCmp();var isL=liveState&&liveState.gid===g.id,x=isL?liveState.score:res[g.id],d=isL?liveDet(g):det(g),no='<p class="note">Available after the game is played.</p>',
+function viewMatch(){var g=GM[mv];if(!g){mv=null;return viewGames()}if(cmpv)return viewCmp();var isL=liveState&&liveState.gid===g.id&&liveState.curSec<2400,x=isL?liveState.score:res[g.id],d=isL?liveDet(g):det(g),no='<p class="note">Available after the game is played.</p>',
  b=mt=="box"?(d?viewBox(g,d):no):mt=="stats"?(d?viewStats(g,d):no):mt=="stand"?viewMStand(g):mt=="games"?viewMGames(g):viewDetails(g,d);
  return mHead(g,x)+'<div id="mb2" style="padding-top:12px">'+b+'</div>'}
 
@@ -1024,7 +1025,7 @@ function pbp(g,d){
  ev.forEach(function(e){sc[e.i]+=e.s;e.sc=sc[0]+' - '+sc[1];var rem=(10-(Math.floor(e.t/60)%10))*60-e.t%60;e.clk=Math.floor(rem/60)+':'+pad2(rem%60)});
  return ev.reverse()}
 
-function pbpHtml(g,d){var isL=liveState&&liveState.gid===g.id;if(isL)d=liveDet(g);var ev=pbp(g,d);if(isL){ev=ev.filter(function(e){return e.t<=liveState.curSec})}var x=isL?liveState.score:res[g.id],n=pball?ev.length:12;
+function pbpHtml(g,d){var isL=liveState&&liveState.gid===g.id&&liveState.curSec<2400;if(isL)d=liveDet(g);var ev=pbp(g,d);if(isL){ev=ev.filter(function(e){return e.t<=liveState.curSec})}var x=isL?liveState.score:res[g.id],n=pball?ev.length:12;
  return '<details class="card gc pbp" open><summary>'+(isL?'LIVE ':'FT ')+x[0]+' - '+x[1]+'</summary><div class="pbl">'+ev.slice(0,n).map(function(e){return '<div class="pe'+(e.i?' aw':'')+'"><span class="ck">'+e.clk+'</span><i class="ps">'+e.s+'</i><b>'+e.sc+'</b><span class="pn2">'+esc(e.n)+'</span></div>'}).join('')+'</div>'+(ev.length>12?'<button type="button" class="chip more" data-a="pball">'+(pball?'Show less':'Show all ('+ev.length+')')+'</button>':'')+'</details>'}
 
 function viewDetails(g,d){var h=viewDetails0(g,d);if(!d)return h;var mk='<div class="card gc"><div class="gh" style="text-align:center;color:var(--tx);font-weight:700">Team form',ex=pbpHtml(g,d)+cmpHtml(g),i=h.indexOf(mk);
@@ -1156,6 +1157,7 @@ function loadFiles(inp){var fs=[].slice.call(inp.files),one=inp.dataset.lt,left=
 
 document.addEventListener("focusin",function(e){if(e.target&&e.target.id=="tq"&&!tOpen){tOpen=true;tq=null;draw()}});
 document.addEventListener("input",function(e){if(e.target&&e.target.id=="tq"){tq=e.target.value;tOpen=true;var l=document.getElementById("tl");if(l)l.innerHTML=tlist();else draw()}});
+document.addEventListener("click",function(e){if(tOpen&&e.target.closest&&!e.target.closest(".cbx")){tOpen=false;tq=null;draw()}});
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&rdOpen){rdOpen=false;draw();return}if(!tOpen)return;if(e.key=="Escape"){tOpen=false;tq=null;draw()}else if(e.key=="Enter"&&e.target.id=="tq"){var f=tfil()[0];if(f){var fl=flipSnap();gt=f.id;tOpen=false;tq=null;draw();flipRun(fl)}}});
 
 document.addEventListener("click",function(e){
