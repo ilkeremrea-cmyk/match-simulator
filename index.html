@@ -622,8 +622,9 @@ function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
     ?'<clipPath id="lc"><rect x="0" y="0" width="'+curX+'" height="140"/></clipPath>'
    +'<g clip-path="url(#lc)"><g class="m-bg"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/></g>'
    +'<path class="m-area" d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path class="m-area" d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/></g>'
-      +'<line x1="'+curX+'" x2="'+curX+'" y1="4" y2="140" stroke="#e0483e" stroke-width="2" vector-effect="non-scaling-stroke"/>'
-   +'<ellipse cx="'+curX+'" cy="3.5" rx="3.2" ry="3.5" fill="#161e24" stroke="#e0483e" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+         +'<circle cx="2" cy="138" r="3" fill="#161e24" stroke="#45c151" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+   +'<line x1="'+curX+'" x2="'+curX+'" y1="0" y2="140" stroke="#e0483e" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+   +'<circle cx="'+curX+'" cy="4" r="3.5" fill="#161e24" stroke="#e0483e" stroke-width="2.2" vector-effect="non-scaling-stroke"/>'
     :'<g class="m-bg"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/></g>'
    +'<path class="m-area" d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path class="m-area" d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>';
  return '<div class="mc"><svg viewBox="0 0 300 140" preserveAspectRatio="none" role="img" aria-label="Point margin chart">'
