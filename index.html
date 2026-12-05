@@ -977,6 +977,29 @@ function setLiveSpeed(mult){
  liveMult=mult;restartLiveInterval();draw();
 }
 
+function toggleLivePause(){
+ if(!hasAnyLive())return;
+ livePaused=!livePaused;
+ var items=[];
+ if(liveState)items.push(liveState);
+ Object.keys(liveGames).forEach(function(k){items.push(liveGames[k])});
+ items.forEach(function(ls){
+  var qSec=ls.curSec%600;
+  var activeQtr=livePaused?Math.min(4,Math.floor(Math.max(0,ls.curSec-1)/600)+1):Math.min(4,Math.floor(ls.curSec/600)+1);
+  var remSec=qSec===0?(livePaused?0:600):(600-qSec);
+  var clockStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+activeQtr;
+  if(livePaused){ls.timeStr=(ls.curSec===1200)?"HT":"Pause"}
+  else{ls.qtr=activeQtr;ls.timeStr=clockStr}
+ });
+ if(livePaused){clearInterval(liveTimer)}else{restartLiveInterval()}
+ draw();
+}
+
+function setLiveSpeed(mult){
+ if(!hasAnyLive())return;
+ liveMult=mult;restartLiveInterval();draw();
+}
+
 function finishLiveNow(){
  if(!hasAnyLive())return;
  clearInterval(liveTimer);
@@ -994,38 +1017,6 @@ function finishLiveNow(){
  });
  saveR();livePaused=false;liveMult=1;draw();
 }
-  if(hitQtrEnd){
-  livePaused=true;clearInterval(liveTimer);
-  liveState.qtr=Math.min(4,prevQtr+1);
-  draw();return;
- }
- if(mv===liveState.gid&&(mt==="box"||mt==="stats"||mt==="details")){draw()}else{updateLiveUI()}
- if(!mv||tab==="games"||tab==="over"){draw()}
-}
-
-function toggleLivePause(){
- if(!liveState)return;
- livePaused=!livePaused;
- var qSec=liveState.curSec%600;
- var activeQtr=livePaused?Math.min(4,Math.floor(Math.max(0,liveState.curSec-1)/600)+1):Math.min(4,Math.floor(liveState.curSec/600)+1);
- var remSec=qSec===0?(livePaused?0:600):(600-qSec);
- var clockStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+activeQtr;
- if(livePaused){
-  liveState.timeStr=(liveState.curSec===1200)?"HT":"Pause";
-  clearInterval(liveTimer);
- }else{
-  liveState.qtr=activeQtr;
-  liveState.timeStr=clockStr;
-  restartLiveInterval();
- }
- draw();
-}
-
-function setLiveSpeed(mult){
- if(!liveState)return;
- liveMult=mult;restartLiveInterval();draw();
-}
-
 function finishLiveNow(){
  if(!liveState)return;
  clearInterval(liveTimer);
