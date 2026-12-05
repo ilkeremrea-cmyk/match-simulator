@@ -624,9 +624,17 @@ function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
   +'<circle cx="'+curX+'" cy="'+curY+'" r="4" fill="#e0483e"/>'
   :'<rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
   +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>';
+  var activeChart=isL
+  ?'<clipPath id="lc"><rect x="0" y="0" width="'+curX+'" height="140"/></clipPath>'
+   +'<g clip-path="url(#lc)"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
+   +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/></g>'
+   +'<line x1="'+curX+'" x2="'+curX+'" y1="0" y2="140" stroke="#e0483e" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+   +'<circle cx="'+curX+'" cy="'+curY+'" r="4" fill="#e0483e"/>'
+  :'<rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
+   +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>';
  return '<div class="mc"><svg viewBox="0 0 300 140" preserveAspectRatio="none" role="img" aria-label="Point margin chart">'
  +'<rect width="'+W+'" height="140" fill="rgba(128,128,128,.12)"/>'
- +'<defs>'+liveMarker+'</defs>'+(isL?'':liveMarker)
+ +activeChart
  +[10,20,30].map(function(i){return '<line x1="'+X(i)+'" x2="'+X(i)+'" y1="0" y2="140" stroke="#0b1012" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'}).join('')
  +'</svg><div class="ml"><span>'+mx+'</span><span>0</span><span>'+mx+'</span></div></div>'}
 function rate(o){return Math.min(9.9,5.6+o.pts*.09+o.reb*.07+o.ast*.1+o.stl*.2+o.blk*.2).toFixed(1)}
@@ -671,7 +679,7 @@ function viewStats0(g,d){var isL=liveState&&liveState.gid===g.id;if(isL)d=liveDe
  var mm=function(v){return Math.floor(v/60)+":"+(v%60<10?"0":"")+v%60};
  return h+'<div class="card gc">'+thin("Max points in a row",rbh,rba)+thin("Time spent in lead",hsec,2400-hsec,0,mm)+thin("Lead changes",hc,ac)+thin("Biggest lead",bh,ba)+'</div>'}
 function viewMStand(g){return viewStand({h:g.h,a:g.a})}
-var liveTimer=null,liveState=null,livePaused=false,liveMult=1,liveBaseMs=400;
+var liveTimer=null,liveState=null,livePaused=false,liveMult=1,liveBaseMs=400,liveAutoQtr=true;
 function liveDet(g){
  var base=det(g);
  if(!base||!liveState||liveState.gid!==g.id)return base;
@@ -756,20 +764,27 @@ function updateLiveUI(){
 }
 function stepLiveSim(){
  if(!liveState||livePaused)return;
+ var prevQtr=Math.min(4,Math.floor(Math.max(0,liveState.curSec-1)/600)+1);
  liveState.curSec+=10;
+ var hitQtrEnd=!liveAutoQtr&&liveState.curSec<2400&&liveState.curSec%600===0;
  var qSec=liveState.curSec%600;
- liveState.qtr=Math.min(4,Math.floor(liveState.curSec/600)+1);
- var remSec=600-qSec;
+ liveState.qtr=hitQtrEnd?prevQtr:Math.min(4,Math.floor(liveState.curSec/600)+1);
+ var remSec=hitQtrEnd?0:(600-qSec);
  liveState.timeStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
  while(liveState.idx<liveState.events.length&&liveState.events[liveState.idx].t<=liveState.curSec){
   var ev=liveState.events[liveState.idx];
   liveState.score[ev.i]+=ev.s;
   liveState.idx++;
  }
- if(liveState.curSec>=2400){
+  if(liveState.curSec>=2400){
   clearInterval(liveTimer);
   res[liveState.gid]=[liveState.score[0],liveState.score[1]];
   saveR();liveState=null;livePaused=false;liveMult=1;
+  draw();return;
+ }
+ if(hitQtrEnd){
+  livePaused=true;clearInterval(liveTimer);
+  liveState.qtr=Math.min(4,prevQtr+1);
   draw();return;
  }
  if(mv===liveState.gid&&(mt==="box"||mt==="stats"||mt==="details")){draw()}else{updateLiveUI()}
@@ -797,6 +812,7 @@ function liveCtrlHtml(g){
  return '<div class="mx" id="liveCtrls">'
   +'<button type="button" class="chip act" data-a="lpause">'+(livePaused?'▶ Resume':'⏸ Pause')+'</button>'
   +'<button type="button" class="chip on" data-a="lqtr">⏭ Play Q'+liveState.qtr+'</button>'
+  +'<button type="button" class="chip'+(liveAutoQtr?' on':'')+'" data-a="lautoq">Auto Qtr: '+(liveAutoQtr?'ON':'OFF')+'</button>'
   +[1,2,4].map(function(m){return '<button type="button" class="chip'+(liveMult===m?' on':'')+'" data-lspeed="'+m+'">'+m+'x</button>'}).join('')
   +'<button type="button" class="chip" data-a="lfinish">Finish now</button>'
   +'</div>';
@@ -1045,7 +1061,8 @@ if(d.pq){
  else if(d.t){rdOpen=false;tab=d.t}else if(d.m)menuOpen=!menuOpen;else if(d.v){view=d.v;menuOpen=false}else if(d.f)flt=d.f;else if(d.r)rd=Math.max(0,Math.min(R-1,rd+ +d.r));
  else if(d.livesim){startLiveSim(d.livesim,+d.spd||400);return}
 else if(d.a=="lpause"){toggleLivePause();return}
- else if(d.a=="lqtr"){playNextQuarter();return}
+else if(d.a=="lqtr"){playNextQuarter();return}
+ else if(d.a=="lautoq"){liveAutoQtr=!liveAutoQtr;draw();return}
  else if(d.lspeed){setLiveSpeed(+d.lspeed);return}
  else if(d.a=="lfinish"){finishLiveNow();return}
  else if(d.sim){sim(find(d.sim));saveR();edit=null}else if(d.del){delete res[d.del];saveR();edit=null}
