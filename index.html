@@ -749,7 +749,7 @@ function playNextQuarter(){
    liveState.idx++;
   }
  }
- var nextQ=Math.min(4,Math.floor((liveState.curSec-1)/600)+2);
+  var nextQ=Math.min(4,Math.floor(liveState.curSec/600)+1);
  liveState.qtr=nextQ;
  liveState.timeStr="10:00 Q"+nextQ;
  if(liveState.curSec>=2400){finishLiveNow();return}
@@ -770,8 +770,8 @@ function updateLiveUI(){
  var qSec=liveState.curSec%600;
  liveState.qtr=hitQtrEnd?prevQtr:Math.min(4,Math.floor(liveState.curSec/600)+1);
  var remSec=hitQtrEnd?0:(600-qSec);
- var baseClock=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
- liveState.timeStr=isHT?"HT":(hitQtrEnd?baseClock+" · Pause":baseClock);
+  var baseClock=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
+ liveState.timeStr=isHT?"HT":(hitQtrEnd?"Pause":baseClock);
  while(liveState.idx<liveState.events.length&&liveState.events[liveState.idx].t<=liveState.curSec){
   var ev=liveState.events[liveState.idx];
   liveState.score[ev.i]+=ev.s;
@@ -795,13 +795,14 @@ function toggleLivePause(){
  if(!liveState)return;
  livePaused=!livePaused;
  var qSec=liveState.curSec%600;
- var remSec=qSec===0?600:(600-qSec);
- var clockStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
+ var activeQtr=livePaused?Math.min(4,Math.floor(Math.max(0,liveState.curSec-1)/600)+1):Math.min(4,Math.floor(liveState.curSec/600)+1);
+ var remSec=qSec===0?(livePaused?0:600):(600-qSec);
+ var clockStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+activeQtr;
  if(livePaused){
-  if(liveState.curSec===1200)liveState.timeStr="HT";
-  else if(liveState.timeStr.indexOf("Pause")<0)liveState.timeStr=clockStr+" · Pause";
+  liveState.timeStr=(liveState.curSec===1200)?"HT":"Pause";
   clearInterval(liveTimer);
  }else{
+  liveState.qtr=activeQtr;
   liveState.timeStr=clockStr;
   restartLiveInterval();
  }
