@@ -761,7 +761,7 @@ function updateLiveUI(){
  if(scEl)scEl.innerHTML='<span style="color:#e0483e">'+liveState.score[0]+'</span><i style="color:#e0483e">-</i><span style="color:#e0483e">'+liveState.score[1]+'</span>';
  if(finEl)finEl.innerHTML='<span style="color:#e0483e;font-weight:700">● LIVE '+liveState.timeStr+'</span>';
 }
-function stepLiveSim(){
+  function stepLiveSim(){
  if(!liveState||livePaused)return;
  var prevQtr=Math.min(4,Math.floor(Math.max(0,liveState.curSec-1)/600)+1);
  liveState.curSec+=10;
@@ -770,7 +770,8 @@ function stepLiveSim(){
  var qSec=liveState.curSec%600;
  liveState.qtr=hitQtrEnd?prevQtr:Math.min(4,Math.floor(liveState.curSec/600)+1);
  var remSec=hitQtrEnd?0:(600-qSec);
- liveState.timeStr=isHT?"HT":(Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr);
+ var baseClock=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
+ liveState.timeStr=isHT?"HT":(hitQtrEnd?baseClock+" · Pause":baseClock);
  while(liveState.idx<liveState.events.length&&liveState.events[liveState.idx].t<=liveState.curSec){
   var ev=liveState.events[liveState.idx];
   liveState.score[ev.i]+=ev.s;
@@ -793,12 +794,17 @@ function stepLiveSim(){
 function toggleLivePause(){
  if(!liveState)return;
  livePaused=!livePaused;
- if(!livePaused&&liveState.timeStr==="HT"){
-  var qSec=liveState.curSec%600;
-  var remSec=qSec===0?600:(600-qSec);
-  liveState.timeStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
+ var qSec=liveState.curSec%600;
+ var remSec=qSec===0?600:(600-qSec);
+ var clockStr=Math.floor(remSec/60)+":"+pad2(remSec%60)+" Q"+liveState.qtr;
+ if(livePaused){
+  if(liveState.curSec===1200)liveState.timeStr="HT";
+  else if(liveState.timeStr.indexOf("Pause")<0)liveState.timeStr=clockStr+" · Pause";
+  clearInterval(liveTimer);
+ }else{
+  liveState.timeStr=clockStr;
+  restartLiveInterval();
  }
- if(livePaused)clearInterval(liveTimer);else restartLiveInterval();
  draw();
 }
 function setLiveSpeed(mult){
