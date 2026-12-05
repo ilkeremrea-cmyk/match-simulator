@@ -286,7 +286,7 @@ nav{justify-content:center}
 .rc select{border:1px solid var(--line);background:transparent;border-radius:10px;padding:12px 14px}
 header{position:sticky;top:-96px;z-index:30}
 .mr{grid-template-columns:76px minmax(0,1fr) auto 46px}.mt{font-size:13px;font-weight:700}
-.mc{display:flex;gap:10px}.mc svg{flex:1;height:150px;display:block;min-width:0}
+.mc{display:flex;gap:10px}.mc svg{flex:1;height:150px;display:block;min-width:0;overflow:visible}
 .ml{display:flex;flex-direction:column;justify-content:space-between;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:#9aa5ad;width:28px}
 .hh td.rk{background:#23452c}
 .ha td.rk{background:#2f3555}
@@ -624,12 +624,12 @@ function momentum(g,d){var isL=liveState&&liveState.gid===g.id;
   +'<circle cx="'+curX+'" cy="'+curY+'" r="4" fill="#e0483e"/>'
   :'<rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
   +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>';
-  var activeChart=isL
+   var activeChart=isL
   ?'<clipPath id="lc"><rect x="0" y="0" width="'+curX+'" height="140"/></clipPath>'
    +'<g clip-path="url(#lc)"><rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
    +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/></g>'
-   +'<line x1="'+curX+'" x2="'+curX+'" y1="0" y2="140" stroke="#e0483e" stroke-width="2" vector-effect="non-scaling-stroke"/>'
-   +'<circle cx="'+curX+'" cy="'+curY+'" r="4" fill="#e0483e"/>'
+   +'<line x1="'+curX+'" x2="'+curX+'" y1="2" y2="140" stroke="#e0483e" stroke-width="2.2" vector-effect="non-scaling-stroke"/>'
+   +'<circle cx="'+curX+'" cy="3" r="4.5" fill="var(--card)" stroke="#e0483e" stroke-width="2.4"/>'
   :'<rect width="'+W+'" height="'+mid+'" fill="#23452c"/><rect y="'+mid+'" width="'+W+'" height="'+mid+'" fill="#2f3555"/>'
    +'<path d="'+area(function(v){return Math.max(v,0)})+'" fill="#45c151"/><path d="'+area(function(v){return Math.min(v,0)})+'" fill="#7983fc"/>';
  return '<div class="mc"><svg viewBox="0 0 300 140" preserveAspectRatio="none" role="img" aria-label="Point margin chart">'
