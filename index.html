@@ -409,7 +409,8 @@ nav button.on::after,.mtabs button.on::after{content:"";position:absolute;left:0
 .pl2{background:rgba(123,130,255,.18);color:#8b93ff}
 .cl3{text-align:center;font-size:15px;font-weight:600}.inf{background:none;border:0;color:#8b93ff;font:inherit;font-weight:600;cursor:pointer;padding:0}
 @media(max-width:480px){.cl3{font-size:13px}.cv b{font-size:14px;padding:5px 8px}.cr2{padding:8px 8px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pshot{touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){*,*::before
 td.rk{width:34px;padding-left:10px;padding-right:0;text-align:center;font-variant-numeric:tabular-nums}.cw-rk{width:34px}
 </style>
 </head>
@@ -548,8 +549,8 @@ function pQuarterView(g,d,side,p,qtr){
  return{min:m.qMins[qi],pts:pts,fgm:fgm,fga:fga,tpm:tpm,tpa:tpa,ftm:m.qFtm[qi],fta:Math.max(m.qFtm[qi],m.qFta[qi]),reb:m.qReb[qi],dr:drV,or:orV,ast:m.qAst[qi],tov:m.qTov[qi],stl:m.qStl[qi],blk:m.qBlk[qi],pf:m.qPf[qi],pm:m.pmSign*m.qPm[qi],shots:qs}}
 function pShotSvg(g,t,p,qv){
  var dots=qv.shots.map(function(s){
-  if(s.hit)return '<circle cx="'+s.x+'" cy="'+s.y+'" r="3.4" fill="#2eb872" stroke="#181c1f" stroke-width="1.4"/>';
-  return '<g transform="translate('+s.x+','+s.y+')"><circle r="3.7" fill="#202428" stroke="#14171a" stroke-width="1.2"/><path d="M-1.7 -1.7L1.7 1.7M1.7 -1.7L-1.7 1.7" stroke="#ff4d42" stroke-width="1.45" stroke-linecap="round"/></g>'});
+    if(s.hit)return '<circle cx="'+s.x+'" cy="'+s.y+'" r="1.1" fill="#10302a" stroke="#2eb872" stroke-width=".6"/>';
+  return '<path transform="translate('+s.x+','+s.y+')" d="M-1.1 -1.1L1.1 1.1M1.1 -1.1L-1.1 1.1" stroke="#e8553f" stroke-width=".7" stroke-linecap="round" fill="none"/>'});
  return '<div class="pshot"><svg viewBox="0 0 100 86" role="img" aria-label="Player shot chart">'
   +'<rect x="38" y="4" width="24" height="34" fill="#b89e6c"/>'
   +'<path d="M41 38A9 9 0 0 0 59 38" fill="#b89e6c"/>'
@@ -949,6 +950,18 @@ document.addEventListener("keydown",function(e){var t=e.target;
  else if((e.key=="Enter"||e.key==" ")&&t.dataset&&t.dataset.mv){e.preventDefault();mv=t.dataset.mv;mt="details";draw();scrollTo(0,0)}});
 
 draw();
+  var swX=null,swY=null,swAt=0;
+document.addEventListener("pointerdown",function(e){var s=e.target.closest&&e.target.closest(".pshot");if(s){swX=e.clientX;swY=e.clientY}else swX=null});
+document.addEventListener("pointercancel",function(){swX=null});
+document.addEventListener("pointerup",function(e){if(swX==null)return;var dx=e.clientX-swX,dy=e.clientY-swY;swX=null;
+ if(!psel||Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ var g=GM[psel.gid],d=g&&det(g);if(!d)return;
+ var list=[],k=0;[0,1].forEach(function(s){d.pl[s].forEach(function(p,i){list.push([s,i])})});
+ for(var i=0;i<list.length;i++)if(list[i][0]==(psel.side?1:0)&&list[i][1]==psel.pidx)k=i;
+ k=(k+(dx<0?1:-1)+list.length)%list.length;
+ psel={gid:psel.gid,side:list[k][0],pidx:list[k][1]};swAt=Date.now();draw();
+ var c=document.querySelector(".pchip.on");if(c&&c.scrollIntoView)c.scrollIntoView({inline:"center",block:"nearest"})});
+document.addEventListener("click",function(e){if(Date.now()-swAt<400){e.stopPropagation();e.preventDefault()}},true);
 (function(){if(typeof claude==="undefined"||!claude.use)return;
  Promise.all([claude.use("db"),claude.use("user")]).then(function(a){dbx=a[0];var u=a[1];if(!dbx||!u)return;return u.id().then(function(id){uid=id;syncOn=true;return pull()})}).catch(function(){});
  document.addEventListener("visibilitychange",function(){if(document.hidden){if(syncOn&&pushT){clearTimeout(pushT);pushT=null;push()}}else pull()})})();
