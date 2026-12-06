@@ -450,8 +450,8 @@ nav button.on::after,.mtabs button.on::after{content:"";position:absolute;left:0
 .mgi small{display:block;color:var(--mut);font-weight:600}
 .mgl .mr{border-top:1px solid var(--line)}
 .mgl .seg{margin:0 14px 8px}
-@media(prefers-reduced-motion:reduce){*,*::before
 td.rk{width:34px;padding-left:10px;padding-right:0;text-align:center;font-variant-numeric:tabular-nums}.cw-rk{width:34px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -928,6 +928,7 @@ function viewMGames(g){if(mgk!==g.id){mgk=g.id;mgs="h2h";mgh=false}
   +'<div class="mgi">'+EL+'<div><b>Euroleague</b><small>International</small></div></div>'
   +(L.length?L.map(function(p){return row(p)}).join(''):'<p class="note" style="padding:8px 16px 12px">No games found.</p>')+'</div>';
  return h}
+  var shv=0,dbx=null,uid=null,localT=+(ld("el2627t",0)||0),dirtyL=false,pushT=null,syncOn=false,toastT=null;
 function toast(m){var t=document.getElementById("toast");if(!t)return;t.textContent=m;t.className="on";clearTimeout(toastT);toastT=setTimeout(function(){t.className=""},3200)}
 function touch(){localT=Date.now();try{localStorage.setItem("el2627t",String(localT))}catch(e){}if(syncOn){clearTimeout(pushT);pushT=setTimeout(push,900)}}
 function pack(){return JSON.stringify({teams:teams,nid:nid,res:res,titles:titles,logoIds:Object.keys(logos)})}
