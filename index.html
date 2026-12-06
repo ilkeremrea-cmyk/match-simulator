@@ -460,7 +460,50 @@ var st=ld("el2627teams",null);
 if(st&&st.teams&&st.teams.length){teams=st.teams;nid=st.nid}else defaults();
 res=ld("el2627r",{});logos=ld("el2627logos2",null);
 if(!logos){logos={};var old=ld("el2627logos",{});Object.keys(old).forEach(function(k){logos[+k+1]=old[k]})}
+  var FXM={OLY:1,VAL:2,PAO:3,DUB:4,FEN:5,ZAL:6,CZV:7,BAR:8,PAR:9,RMA:10,BKN:11,EFE:12,PRT:13,HTA:14,MTA:15,VIR:16,BAY:17,ASV:18,MIL:19,BJK:20};
+var FX=[
+"CZV-ZAL,DUB-RMA,HTA-BAY,BAR-EFE,BKN-OLY,ASV-MTA,PAO-PAR,BJK-VAL,FEN-VIR,PRT-MIL",
+"EFE-RMA,CZV-HTA,DUB-BAR,ZAL-OLY,VAL-BKN,MIL-VIR,FEN-BAY,PAR-PRT,MTA-BJK,PAO-ASV",
+"CZV-EFE,HTA-RMA,VIR-OLY,PAR-ZAL,BJK-BAR,ASV-VAL,BKN-MIL,BAY-PRT,FEN-DUB,PAO-MTA",
+"PAR-ASV,MTA-MIL,BAY-VIR,VAL-HTA,RMA-PRT,PAO-FEN,DUB-CZV,BKN-BJK,BAR-ZAL,OLY-EFE",
+"ASV-CZV,BKN-DUB,MIL-RMA,BAR-MTA,VAL-OLY,FEN-ZAL,PRT-PAO,HTA-BJK,EFE-BAY,PAR-VIR",
+"MIL-DUB,VAL-MTA,RMA-ASV,FEN-PRT,BJK-BAY,CZV-PAR,ZAL-EFE,BAR-OLY,VIR-BKN,PAO-HTA",
+"HTA-VIR,MTA-RMA,MIL-BAR,EFE-BJK,BAY-DUB,PRT-CZV,PAO-BKN,ZAL-ASV,PAR-VAL,OLY-FEN",
+"CZV-MTA,DUB-PAR,BKN-RMA,BAY-BAR,VAL-FEN,PAO-MIL,HTA-EFE,ASV-PRT,BJK-OLY,VIR-ZAL",
+"CZV-BAY,MTA-PAR,RMA-FEN,DUB-HTA,ASV-BKN,ZAL-PRT,BAR-VAL,EFE-PAO,VIR-BJK,OLY-MIL",
+"RMA-PAO,FEN-BKN,HTA-BAR,ASV-BAY,EFE-PAR,MIL-VAL,BJK-ZAL,VIR-DUB,PRT-MTA,OLY-CZV",
+"PAR-FEN,PRT-BKN,MTA-HTA,MIL-ZAL,VAL-BAY,RMA-CZV,OLY-DUB,ASV-BJK,EFE-VIR,PAO-BAR",
+"DUB-EFE,ZAL-BAY,MTA-OLY,BKN-HTA,MIL-CZV,BAR-PAR,FEN-ASV,PRT-VAL,VIR-PAO,BJK-RMA",
+"ZAL-PAO,MTA-DUB,MIL-FEN,BAY-BKN,VAL-VIR,PAR-HTA,EFE-ASV,BAR-CZV,PRT-BJK,OLY-RMA",
+"CZV-VIR,BJK-PAR,BAR-FEN,BAY-MTA,VAL-PAO,ASV-MIL,DUB-PRT,BKN-EFE,RMA-ZAL,OLY-HTA",
+"HTA-MIL,EFE-VAL,BAY-PAR,FEN-CZV,RMA-BAR,BJK-PAO,ZAL-DUB,BKN-MTA,VIR-PRT,OLY-ASV",
+"HTA-ASV,ZAL-BKN,MIL-BAY,PAR-RMA,FEN-EFE,DUB-BJK,VAL-CZV,VIR-MTA,PRT-BAR,PAO-OLY",
+"MTA-ZAL,VAL-DUB,VIR-ASV,FEN-HTA,PAR-OLY,RMA-BAY,BJK-MIL,BKN-BAR,PRT-EFE,PAO-CZV",
+"HTA-ZAL,ASV-DUB,FEN-MTA,RMA-VAL,CZV-BJK,EFE-MIL,BKN-PAR,BAR-VIR,BAY-PAO,OLY-PRT",
+"BJK-FEN,HTA-PRT,ASV-BAR,BAY-OLY,VIR-RMA,CZV-BKN,DUB-PAO,ZAL-VAL,MTA-EFE,MIL-PAR",
+"HTA-MTA,BKN-VAL,FEN-PAO,PRT-ZAL,RMA-DUB,ASV-OLY,EFE-BAR,BAY-BJK,VIR-MIL,PAR-CZV",
+"BAR-BJK,ZAL-PAR,MTA-PAO,EFE-FEN,MIL-HTA,VAL-PRT,CZV-ASV,DUB-BAY,BKN-VIR,RMA-OLY",
+"CZV-RMA,HTA-PAR,ASV-ZAL,MTA-BAY,BAR-MIL,VIR-EFE,DUB-FEN,PAO-VAL,BJK-PRT,OLY-BKN",
+"HTA-VAL,ZAL-CZV,MIL-ASV,RMA-EFE,PAO-BAY,BJK-BKN,DUB-MTA,VIR-BAR,PRT-FEN,OLY-PAR",
+"HTA-PAO,BAY-MIL,FEN-BJK,PAR-BKN,PRT-OLY,RMA-MTA,CZV-BAR,ZAL-VIR,EFE-DUB,VAL-ASV",
+"BJK-CZV,BKN-ZAL,BAY-VAL,VIR-PAR,OLY-MTA,ASV-HTA,MIL-PRT,BAR-DUB,FEN-RMA,PAO-EFE",
+"MTA-VIR,EFE-ZAL,BKN-FEN,PAR-BJK,PRT-RMA,PAO-DUB,HTA-OLY,BAR-ASV,BAY-CZV,VAL-MIL",
+"DUB-VIR,ZAL-BJK,EFE-MTA,RMA-PAR,ASV-FEN,BKN-CZV,MIL-PAO,VAL-BAR,PRT-HTA,OLY-BAY",
+"HTA-BKN,ASV-EFE,BJK-DUB,CZV-PRT,MTA-BAR,VAL-PAR,VIR-BAY,ZAL-RMA,FEN-MIL,OLY-PAO",
+"BKN-PRT,VAL-ZAL,VIR-HTA,PAR-MTA,PAO-BJK,CZV-FEN,DUB-OLY,MIL-EFE,BAR-RMA,BAY-ASV",
+"BJK-ASV,ZAL-BAR,MTA-CZV,BKN-PAO,BAY-EFE,VIR-FEN,PRT-PAR,RMA-HTA,DUB-VAL,MIL-OLY",
+"MTA-ASV,EFE-PRT,BAY-HTA,PAR-PAO,RMA-VIR,CZV-DUB,ZAL-MIL,BAR-BKN,FEN-VAL,OLY-BJK",
+"MTA-VAL,PRT-BAY,FEN-PAR,RMA-BKN,PAO-ZAL,BJK-EFE,CZV-OLY,DUB-MIL,ASV-VIR,BAR-HTA",
+"DUB-BKN,HTA-FEN,ASV-PAO,EFE-CZV,PAR-MIL,PRT-VIR,ZAL-MTA,BAY-RMA,VAL-BJK,OLY-BAR",
+"HTA-DUB,ASV-PAR,EFE-BKN,PAO-PRT,CZV-VAL,MIL-MTA,BAY-ZAL,FEN-BAR,RMA-BJK,OLY-VIR",
+"ZAL-HTA,VIR-CZV,EFE-OLY,MTA-FEN,MIL-BJK,VAL-RMA,PAR-DUB,BKN-BAY,BAR-PAO,PRT-ASV",
+"BJK-HTA,CZV-PAO,BKN-ASV,BAR-BAY,VIR-VAL,FEN-OLY,PAR-EFE,RMA-MIL,DUB-ZAL,MTA-PRT",
+"HTA-CZV,ASV-RMA,MIL-BKN,BAY-FEN,VAL-EFE,PAR-BAR,PAO-VIR,BJK-MTA,PRT-DUB,OLY-ZAL",
+"ZAL-FEN,CZV-MIL,MTA-BKN,EFE-HTA,PAR-BAY,PAO-RMA,BJK-VIR,DUB-ASV,BAR-PRT,OLY-VAL"];
+function fixOK(){if(teams.length!=20)return false;var o={};teams.forEach(function(t){o[t.id]=1});for(var i=1;i<=20;i++)if(!o[i])return false;return true}
 function gen(){var a=teams.map(function(t){return t.id});F=[];GM={};R=0;if(a.length<2)return;
+ if(fixOK()){F=FX.map(function(r){return r.split(",").map(function(p){var q=p.split("-");return{h:FXM[q[0]],a:FXM[q[1]]}})});
+  F.forEach(function(g,r){g.forEach(function(p){p.id=p.h+"_"+p.a;p.r=r;GM[p.id]=p})});R=F.length;if(rd>R-1)rd=Math.max(0,R-1);return}
  if(a.length%2)a.push(null);var n=a.length;
  for(var r=0;r<n-1;r++){var g=[];for(var i=0;i<n/2;i++){var x=a[i],y=a[n-1-i];if(x===null||y===null)continue;g.push((r+i)%2?{h:x,a:y}:{h:y,a:x})}
   F[r]=g;F[r+n-1]=g.map(function(p){return{h:p.a,a:p.h}});a.splice(1,0,a.pop())}
@@ -656,7 +699,7 @@ function momentum(g,d){var lv=d.lv,t=lv?live.cur:2400,pts=d.lead.map(function(v,
  +'<div class="mc"><svg viewBox="0 0 300 140" preserveAspectRatio="none" role="img" aria-label="Point margin chart">'
  +'<rect width="'+W+'" height="140" fill="rgba(128,128,128,.12)"/>'+ch
  +[10,20,30].map(function(i){return '<line x1="'+X(i)+'" x2="'+X(i)+'" y1="0" y2="140" stroke="#0b1012" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'}).join('')
- +'</svg><div class="ml"><span>'+mx+'</span><span>0</span><span>'+mx+'</span></div>'
+ +'</svg><div class="ml"><span>'+(lv&&mx<=10?'':mx)+'</span><span>0</span><span>'+(lv&&mx<=10?'':mx)+'</span></div>'
  +(lv?'<i class="gdt"></i><i class="ldt" style="left:calc((100% - 38px)*'+P.toFixed(4)+')"></i>':'')+'</div>'}
 function rate(o){return Math.min(9.9,5.6+o.pts*.09+o.reb*.07+o.ast*.1+o.stl*.2+o.blk*.2).toFixed(1)}
 function rcol(v){return v>=8?"#2fb5c8":v>=7?"#44bd50":v>=6.5?"#d9b72b":"#e2833a"}
