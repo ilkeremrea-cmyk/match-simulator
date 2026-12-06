@@ -430,6 +430,7 @@ nav button.on::after,.mtabs button.on::after{content:"";position:absolute;left:0
 .cl3{text-align:center;font-size:15px;font-weight:600}.inf{background:none;border:0;color:#8b93ff;font:inherit;font-weight:600;cursor:pointer;padding:0}
 @media(max-width:480px){.cl3{font-size:13px}.cv b{font-size:14px;padding:5px 8px}.cr2{padding:8px 8px}}
 .pshot{touch-action:pan-y}
+  .f{grid-template-columns:70px 56px 1fr 1fr 1fr}
 @media(prefers-reduced-motion:reduce){*,*::before
 td.rk{width:34px;padding-left:10px;padding-right:0;text-align:center;font-variant-numeric:tabular-nums}.cw-rk{width:34px}
 </style>
@@ -444,7 +445,7 @@ td.rk{width:34px;padding-left:10px;padding-right:0;text-align:center;font-varian
 <div id="toast" role="status" aria-live="polite"></div>
 </div>
 <script>
-var DEF=[["Olympiacos","OLY","#d4202c",84,86],["Valencia","VAL","#f08a00",80,80],["Panathinaikos","PAO","#0b7a3b",85,84],["Dubai","DUB","#33495c",79,78],["Fenerbahçe","FEN","#1c2a6b",86,84],["Žalgiris","ŽAL","#1f7a3a",79,78],["Crvena zvezda","CZV","#c8102e",80,79],["Barça","BAR","#a50044",82,80],["Paris Basketball","PAR","#5b2a86",82,78],["Real Madrid","RMA","#5a6b82",88,83],["Baskonia","BKN","#b01c2e",78,74],["Anadolu Efes","EFE","#1b4aa0",80,77],["Partizan","PRT","#2b2b2b",77,75],["Hapoel Tel Aviv","HTA","#c8102e",79,76],["Maccabi Tel Aviv","MTA","#d4a300",74,72],["Virtus Bologna","VIR","#222222",77,75],["Bayern","BAY","#d0112b",78,77],["ASVEL","ASV","#1d6b3a",72,70],["Olimpia Milano","MIL","#c81d25",76,74],["Beşiktaş","BJK","#3a3a3a",75,73]];
+var DEF=[["Olympiacos","OLY","#d4202c",85,86],["Valencia","VAL","#f08a00",80,79],["Panathinaikos","PAO","#0b7a3b",85,83],["Dubai","DUB","#33495c",77,76],["Fenerbahçe","FEN","#1c2a6b",87,84],["Žalgiris","ŽAL","#1f7a3a",78,77],["Crvena zvezda","CZV","#c8102e",80,79],["Barça","BAR","#a50044",83,81],["Paris Basketball","PAR","#5b2a86",82,79],["Real Madrid","RMA","#5a6b82",87,84],["Baskonia","BKN","#b01c2e",77,73],["Anadolu Efes","EFE","#1b4aa0",80,76],["Partizan","PRT","#2b2b2b",77,74],["Hapoel Tel Aviv","HTA","#c8102e",77,75],["Maccabi Tel Aviv","MTA","#d4a300",74,71],["Virtus Bologna","VIR","#222222",76,74],["Bayern","BAY","#d0112b",78,76],["ASVEL","ASV","#1d6b3a",71,69],["Olimpia Milano","MIL","#c81d25",76,74],["Beşiktaş","BJK","#3a3a3a",75,72]];
 var teams=[],nid=1,TM={},GM={},F=[],R=0,res={},logos={},tab="over",flt="all",rd=0,lst="players",mv=null,mt="details",cmpv=false;
 var BACK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
 function backBtn(act,lbl){return '<button class="backbtn" data-a="'+act+'" aria-label="'+(lbl||"Back")+'">'+BACK_SVG+'</button>'}
@@ -558,8 +559,11 @@ function viewStand(hl){var S=standings(),M=S.length,m=view,
   h+='<tr data-tid="'+s.i+'"'+(rCls?' class="'+rCls+'"':'')+'><td class="rk'+ls+'" style="--z:'+col+'">'+(k+1)+'</td><td class="tm"><span>'+badge(s.i)+esc(TM[s.i].name)+'</span></td>'+C.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'});
  return h+'</tbody></table></div>'+(flt=="all"?legend():'')+'</div><p class="note">Data is stored in this browser.</p>'}
 function gs(){return(Math.random()+Math.random()+Math.random()+Math.random()-2)*1.73}
-function expd(o,d,home){return 84+0.3*(o-75)-0.3*(d-75)+(home?1.5:-1.5)}
-function sim(g){var H=TM[g.h],A=TM[g.a],h=Math.round(expd(H.off,A.def,1)+gs()*8),a=Math.round(expd(A.off,H.def,0)+gs()*8);
+var HA=3.2;
+function hca(t){return t&&typeof t.home=="number"?t.home:HA}
+function expd(o,d,adv){return 81.5+0.3*(o-78)-0.3*(d-78)+adv}
+function sim(g){var H=TM[g.h],A=TM[g.a],ha=hca(H),pace=1+gs()*.035,
+ h=Math.max(55,Math.round(expd(H.off,A.def,ha/2)*pace+gs()*8)),a=Math.max(55,Math.round(expd(A.off,H.def,-ha/2)*pace+gs()*8));
  while(h==a){h+=ri(3,8);a+=ri(3,8)}res[g.id]=[h,a]}
 function find(id){return GM[id]}
 var gm="round",gt=0,dcount=3,edit=null,psel=null,pqtr="ALL",favP=ld("el2627favp",{});
@@ -750,7 +754,7 @@ addEventListener("scroll",onScroll,{passive:true});
 function viewTeams(){var h='<div class="card"><div class="bar"><button class="chip act" data-a="add">+ Add team</button><label class="chip">Bulk logos<input type="file" accept="image/*" multiple hidden></label><span class="sp"></span><button class="chip'+(rstArm?' warn':'')+'" data-a="rst">'+(rstArm?'Confirm reset':'Default')+'</button></div>';
  teams.forEach(function(t){var i=t.id;
   h+='<div class="te"><label class="lbl" title="Upload logo">'+badge(i)+'<input type="file" accept="image/*" hidden data-lt="'+i+'"></label><input type="text" value="'+esc(t.name)+'" data-tid="'+i+'" data-k="name" aria-label="Team name"><div class="ac">'+(logos[i]?'<button class="chip" data-ld="'+i+'">Remove logo</button>':'')+'<button class="chip'+(delArm===i?' warn':'')+'" data-dt="'+i+'">'+(delArm===i?'Confirm delete':'Delete')+'</button></div>'
-  +'<div class="f"><label>Code<input type="text" maxlength="4" value="'+esc(t.code)+'" data-tid="'+i+'" data-k="code"></label><label>Color<input type="color" value="'+t.color+'" data-tid="'+i+'" data-k="color"></label><label>Offense (30-99)<input type="number" min="30" max="99" inputmode="numeric" value="'+t.off+'" data-tid="'+i+'" data-k="off"></label><label>Defense (30-99)<input type="number" min="30" max="99" inputmode="numeric" value="'+t.def+'" data-tid="'+i+'" data-k="def"></label></div></div>'});
+  +'<div class="f"><label>Code<input type="text" maxlength="4" value="'+esc(t.code)+'" data-tid="'+i+'" data-k="code"></label><label>Color<input type="color" value="'+t.color+'" data-tid="'+i+'" data-k="color"></label><label>Offense (30-99)<input type="number" min="30" max="99" inputmode="numeric" value="'+t.off+'" data-tid="'+i+'" data-k="off"></label><label>Defense (30-99)<input type="number" min="30" max="99" inputmode="numeric" value="'+t.def+'" data-tid="'+i+'" data-k="def"></label><label>Home adv. (0-8)<input type="number" min="0" max="8" step="0.5" inputmode="decimal" value="'+(typeof t.home=="number"?t.home:HA)+'" data-tid="'+i+'" data-k="home"></label></div></div>'});
  return h+'</div><p class="note">Tap a logo to upload one. For bulk logos, file names must match a team name or code (e.g. olympiacos.png). Offense and defense ratings are estimates by default; edit them as you like.</p>'}
 var dir=0,adst="page",segFrom=null,lsFrom=null,TABS=["over","games","stand","stats","teams"],MTS=["details","box","stats","stand","games"],RM=typeof matchMedia=="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function setDir(L,n,o,d){var a=L.indexOf(n),b=L.indexOf(o);if(a>=0&&b>=0&&a!=b){dir=a>b?1:-1;adst=d}}
@@ -1005,7 +1009,7 @@ document.addEventListener("change",function(e){var t=e.target;
  if(t.id=="ts"){gt=+t.value;draw();return}
  if(t.id=="rs"){var fl=flipSnap();rd=+t.value;draw();flipRun(fl);return}
  if(t.dataset.tid){var tt=TM[t.dataset.tid],k=t.dataset.k,v=t.value;
-  if(k=="off"||k=="def")v=Math.max(30,Math.min(99,+v||75));else if(k=="name")v=v.trim()||tt.name;else if(k=="code")v=(v.trim().toUpperCase()||tt.code).slice(0,4);
+  if(k=="home")v=Math.max(0,Math.min(8,isFinite(parseFloat(v))?parseFloat(v):HA));else if(k=="off"||k=="def")v=Math.max(30,Math.min(99,+v||75));else if(k=="name")v=v.trim()||tt.name;else if(k=="code")v=(v.trim().toUpperCase()||tt.code).slice(0,4);
   tt[k]=v;saveT();draw();return}
  if(!t.dataset.g)return;var p=t.parentNode.querySelectorAll("input"),a=p[0].value,b=p[1].value;
  if(a!==""&&b!==""&&+a!=+b){res[t.dataset.g]=[+a,+b];saveR();draw()}
