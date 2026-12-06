@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-color-scheme:dark;--bg:#0e1419;--card:#161e24;--line:#26323b;--tx:#ECEDEF;--mut:#FFFFFF80;--chip:#0f171c;--chipOn:#eef2f5;--chipOnTx:#10181f;--hd:#2a170c;--ok:#3BB552;--ok2:#80EA79; .lgi p i.dot-playoffs{background:var(--ok)} .lgi p i.dot-qplayoffs{background:var(--ok2)}--bad:#d64545;--mp:0}
+color-scheme:dark;--bg:#0e1419;--card:#161e24;--line:#26323b;--tx:#ECEDEF;--mut:#FFFFFF80;--chip:#0f171c;--chipOn:#eef2f5;--chipOnTx:#10181f;--hd:#2a170c;--ok:#3BB552;--ok2:#80EA79;--bad:#d64545;--mp:0} .lgi p i.dot-playoffs{background:var(--ok)} .lgi p i.dot-qplayoffs{background:var(--ok2)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 "Sofia Sans",sans-serif}
@@ -532,7 +532,7 @@ function pGameModel(g,side,p){
  var w=[0,1,2,3].map(function(){return .55+r()*.9}),wSum=w.reduce(function(a,b){return a+b},0),
      qMins=w.map(function(x){return Math.max(0,Math.min(10,Math.round((p.min||0)*x/wSum)))});
  var minDiff=(p.min||0)-qMins.reduce(function(a,b){return a+b},0);
- for(var k=0;minDiff!=0&&k<20;k++){var idx=k%4;if(minDiff>0&&qMins[idx]<10){qMins[idx]++;minDiff--}else if(minDiff<0&&qMins[idx]>0){qMins[idx]--;minDiff--}}
+ for(var k=0;minDiff!=0&&k<20;k++){var idx=k%4;if(minDiff>0&&qMins[idx]<10){qMins[idx]++;minDiff--}else if(minDiff<0&&qMins[idx]>0){qMins[idx]--;minDiff++}}
  function splitCount(tot){var c=[0,0,0,0];for(var i=0;i<tot;i++)c[Math.floor(r()*4)]++;return c}
  var qReb=splitCount(p.reb),qOr=splitCount(Math.min(p.reb,p.or)),
      qAst=splitCount(p.ast),qTov=splitCount(p.tov),qStl=splitCount(p.stl),qBlk=splitCount(p.blk),qPf=splitCount(p.pf),
