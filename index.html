@@ -453,8 +453,7 @@ nav button.on::after,.mtabs button.on::after{content:"";position:absolute;left:0
 td.rk{width:34px;padding-left:10px;padding-right:0;text-align:center;font-variant-numeric:tabular-nums}.cw-rk{width:34px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .av2{position:relative}
-.av2 .ob{position:absolute;left:-4px;bottom:0;width:18px;height:18px;font-size:6px;border-width:1px}
-.stt .av2 .ob{bottom:12px}
+.av2 .ob{position:absolute;left:-8px;bottom:-3px;width:20px;height:20px;font-size:6px;border-width:1px;z-index:2}
 .lgb{font-size:13px;font-weight:700}
 .bxt:not(.wide) .bxr{--cw:46px}
 .bxf{border-top:1px solid var(--line);margin-top:6px;padding:14px 8px 8px}
@@ -925,8 +924,8 @@ function viewBox(g,d){var seg=[[0,badge(g.h)],[1,badge(g.h)+'<b>+</b>'+badge(g.a
  var dm=bsd<0?1:-1;rows.sort(function(a,b){return dm*(bval(b.p,bsk)-bval(a.p,bsk))||b.p.pts-a.p.pts||b.p.min-a.p.min});
  var C=bd?BC:[BC[0],BC[2],BC[3],BC[4]],N=C.length,
  h='<div class="seg"><i class="seg-pill" style="--i:'+bx+'"></i>'+seg+'</div><div class="card gc"><label class="dv"><span>Detailed view</span><input type="checkbox" class="sw" data-bd="1"'+(bd?' checked':'')+'></label><div class="bxs"><div class="bxt'+(bd?' wide':'')+'" style="--n:'+N+'"><div class="bxr bxh"><div class="bxn"><button type="button" class="inf lgb" data-info="Yellow bar: starter. SR: player rating, shown after 6 minutes played.">Legend ⓘ</button></div>'+C.map(function(c,ci){var on=bsk==c[1];return '<button class="bxc'+(on?' hi':'')+nwc(c[1])+'" style="--k:'+ci+'" data-bs="'+c[1]+'">'+c[0]+(on?(bsd<0?' ▾':' ▴'):'')+'</button>'}).join('')+'</div>';
- rows.forEach(function(o){var p=o.p,ob=bx==1&&bd?'<span class="ob">'+badge(o.t)+'</span>':'',lg=bx==1&&!bd?badge(o.t):'',ps=bd?pab(p.pos):p.pos;
-  h+='<div class="bxr'+(p.starter?' stt':'')+'" data-pidx="'+g.id+':'+o.i+':'+o.j+'" data-fk="bx-'+o.t+'-'+esc(p.n)+'" data-fid="bx-'+o.t+'-'+esc(p.n)+'"><div class="bxn"><div class="av2"><div class="av" style="background:'+TM[o.t].color+'">'+p.no+'</div>'+(bx==1&&bd?'<span class="ob">'+badge(o.t)+'</span>':'')+(p.starter?'<i>Starter</i>':'')+'</div><div class="pn"><b>'+esc(p.n)+'</b><span>'+lg+p.no+' '+ps+'</span></div></div>'+C.map(function(c,ci){var on=bsk==c[1];return '<span class="'+(on?'hi':'')+nwc(c[1])+'" style="--k:'+ci+'">'+btxt(p,c[1])+'</span>'}).join('')+'</div>'});
+ rows.forEach(function(o){var p=o.p,lg='',ps=bd?pab(p.pos):p.pos;
+  h+='<div class="bxr'+(p.starter?' stt':'')+'" data-pidx="'+g.id+':'+o.i+':'+o.j+'" data-fk="bx-'+o.t+'-'+esc(p.n)+'" data-fid="bx-'+o.t+'-'+esc(p.n)+'"><div class="bxn"><div class="av2"><div class="av" style="background:'+TM[o.t].color+'">'+p.no+'</div>'+(bx==1?'<span class="ob">'+badge(o.t)+'</span>':'')+'</div><div class="pn"><b>'+esc(p.n)+'</b><span>'+lg+p.no+' '+ps+'</span></div></div>'+C.map(function(c,ci){var on=bsk==c[1];return '<span class="'+(on?'hi':'')+nwc(c[1])+'" style="--k:'+ci+'">'+btxt(p,c[1])+'</span>'}).join('')+'</div>'});
  return h+'</div></div><div class="bxf"><div class="bxl"><i></i>Starters</div><div class="bxi"><b>ⓘ</b><span>Ratings reflect a player’s overall game performance, and are calculated after a minimum of 6 minutes played.</span></div></div></div><p class="note">Player names are placeholders. Tap a column header to sort.</p>'}
 var mgs="h2h",mgh=false,mgk=null;
 function tmG(t){var a=[];F.forEach(function(rr){rr.forEach(function(p){if((p.h==t||p.a==t)&&res[p.id])a.push(p)})});return a}
