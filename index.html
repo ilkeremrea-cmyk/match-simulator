@@ -463,6 +463,31 @@ td.rk{width:34px;padding-left:10px;padding-right:0;text-align:center;font-varian
 .bxi b{font-size:20px;font-weight:400}
 .bxp{position:fixed;z-index:35;background:var(--card);overflow:hidden}
 .ov[data-pov],.ov[data-pov] .sh{animation:none!important}
+.pbp .pbl{display:block;font-size:inherit;font-weight:inherit;color:inherit;padding:0 14px 8px}
+@media(max-width:480px){
+header{padding:12px 16px 0;top:-62px}
+.logo{width:40px;height:40px;border-radius:10px}.logo svg{width:26px;height:26px}
+h1{font-size:18px;font-weight:700}h1 small{display:inline;font-size:18px;margin:0 0 0 6px}
+nav{margin-top:10px}
+nav button{flex:1 1 0;padding:12px 0}
+.mh .hb .tn{font-size:13px}
+.mh .mx{padding:0 16px}
+.bxr{grid-template-columns:minmax(118px,1fr) repeat(var(--n),var(--cw,40px))}
+.bxt:not(.wide) .bxr,.bxt.wide .bxr{--cw:40px}
+.bxn{padding-left:8px;gap:8px}
+.av2 .av{width:36px;height:36px;font-size:12px}
+.av2 .ob{width:16px;height:16px;left:-6px}
+.pn b{font-size:14px}.pn span{font-size:12px}
+.bxh{padding-bottom:0;border-bottom:1px solid var(--line)}
+.bxc.hi{box-shadow:0 1px 0 #8b93ff}
+.rr{grid-template-columns:44px 46px 1fr 46px 44px;gap:6px;padding:10px}
+.rr svg{width:46px;height:46px}
+.rr>span,.rr>b{font-size:14px}
+.sm svg{width:calc(100% - 58px)}.sm .b{width:40px;height:40px}
+.psh{max-width:none;border-radius:20px 20px 0 0;max-height:94dvh}
+.psh::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.28);margin:-8px auto 12px}
+.pstrip{position:sticky;bottom:0;background:var(--card);z-index:6;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -1001,10 +1026,14 @@ function viewCmp(){var g=GM[mv];if(!g){cmpv=false;return viewGames()}if(cmpA==nu
    return '<div class="cr2"><span class="cv"><b class="'+(wa?'pl2':'')+'">'+fm(va)+'</b></span><span class="cl3">'+(r[4]?'<button class="inf" data-info="'+esc(r[4])+'">'+r[0]+' ⓘ</button>':r[0])+'</span><span class="cv r"><b class="'+(wb?'pl2':'')+'">'+fm(vb)+'</b></span></div>'}).join('')+'</div>'});
  return h+'<p class="note">Averages are calculated from played games this season.</p></div>'}
 function cmpHtml(g){return '<div class="card gc cmpc2"><span class="cbd">'+badge(g.h)+'</span><button class="cmpb" data-cmp="1">Compare teams</button><span class="cbd">'+badge(g.a)+'</span></div>'}
-function redraw(){try{draw()}catch(e){toast("Render error: "+e.message);if(window.console)console.error(e)}}
+var tsl=0,lastMt=null;
+document.addEventListener("scroll",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("mtabs"))tsl=t.scrollLeft},true);
+function ctab(){if(!mv){lastMt=null;tsl=0;return}var s=document.querySelector(".mh .mtabs"),b=s&&s.querySelector("button.on");if(!s||!b)return;
+ if(lastMt!==mt){lastMt=mt;s.scrollLeft=b.offsetLeft-(s.clientWidth-b.offsetWidth)/2}else s.scrollLeft=tsl}
+  function redraw(){try{draw()}catch(e){toast("Render error: "+e.message);if(window.console)console.error(e)}}
   function draw(){if(mv!==pmv)cmpv=false;var rk0=mv?(res[mv]||[]).join("-"):"",nv=fresh||mv!==pmv||mt!==pmt||tab!==ptab||(mv&&rk0!==prk);fresh=false;pmv=mv;pmt=mt;ptab=tab;prk=rk0;var bd0=document.body;if(bd0&&bd0.classList)bd0.classList.toggle("na",!!nv);if(bd0&&bd0.classList)bd0.classList.toggle("bdx",bdFlag=="kon");
  document.querySelector("header").style.display=mv?"none":"";var bs0=document.querySelector(".bxs"),sx=bs0?bs0.scrollLeft:0,fl=flipSnap();document.getElementById("m").innerHTML=(mv?viewMatch():tab=="over"?viewOver():tab=="stats"?viewLStats():tab=="stand"?viewStand():tab=="teams"?viewTeams():viewGames())+sheet();onScroll();anim();flipRun(fl);ringAnim();if(sx){var bs1=document.querySelector(".bxs");if(bs1)bs1.scrollLeft=sx}if(bdFlag){var sw0=document.querySelector(".sw");if(sw0&&sw0.classList)sw0.classList.add(bdFlag);bdFlag=""}setSh();if(tOpen){var tq0=document.getElementById("tq");if(tq0&&tq0.focus){tq0.focus();if(tq0.select)tq0.select()}}if(edit){var f0=document.getElementById("s0");if(f0){f0.focus();f0.select()}}
- document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t==tab)});saveState()}
+ document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.t==tab)});saveState();ctab()}
 function nk(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"")}
 function readLogo(file,id,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,96/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);logos[id]=c.toDataURL("image/png");cb()};im.onerror=cb;im.src=r.result};r.readAsDataURL(file)}
 function loadFiles(inp){var fs=[].slice.call(inp.files),one=inp.dataset.lt,left=0,miss=[];
