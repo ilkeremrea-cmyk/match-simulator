@@ -1594,7 +1594,7 @@ document.addEventListener("pointerup",function(e){if(gX==null)return;var dx=e.cl
 document.addEventListener("click",function(e){if(Date.now()-swAt<400){e.stopPropagation();e.preventDefault()}},true);
 function qLeft(i){return "calc((100% - 16px)/5*"+i+" + "+4*i+"px)"}
 function qPill(){var bar=document.querySelector(".psh .pqbar");if(!bar)return;var i=QL.indexOf(pqtr),p=bar.querySelector(".qpill");if(!p){p=document.createElement("i");p.className="qpill";bar.insertBefore(p,bar.firstChild);bar.classList.add("pl")}p.style.left=qLeft(i);bar.dataset.qi=i}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".psh .pqbtn");if(!b)return;var bar=b.parentNode,p=bar.querySelector(".qpill"),to=QL.indexOf(b.dataset.pq),from=bar.dataset.qi==null?to:+bar.dataset.qi;
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".psh .pqbtn-yok");if(!b)return;var bar=b.parentNode,p=bar.querySelector(".qpill"),to=QL.indexOf(b.dataset.pq),from=bar.dataset.qi==null?to:+bar.dataset.qi;
  if(p){if(!RM&&p.animate&&from!==to)p.animate([{left:qLeft(from)},{left:qLeft(to)}],{duration:280,easing:"cubic-bezier(.22,.8,.3,1)"});p.style.left=qLeft(to);bar.dataset.qi=to}
  if(RM)return;var sh=document.querySelector(".psh .pshot svg");
  if(sh)[].slice.call(sh.children).filter(function(x){return x.tagName=="circle"||(x.tagName=="path"&&x.hasAttribute("transform"))}).forEach(function(m,i){if(m.animate)m.animate([{opacity:0,transform:(m.getAttribute("transform")||"")+" scale(.2)"},{opacity:1,transform:(m.getAttribute("transform")||"")+" scale(1)"}],{duration:260,delay:Math.min(i,24)*14,easing:"ease-out",fill:"backwards"})});
@@ -1602,7 +1602,6 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 
 var _skin=orgSkin;orgSkin=function(){_skin();try{postAnim()}catch(e){}};
 var _dd=drawDash;drawDash=function(){_dd();try{postAnim()}catch(e){}};
-var _pa=postAnim;postAnim=function(){_pa();qPill()}; 
   draw();
   var swX=null,swY=null,swAt=0;
 document.addEventListener("pointerdown",function(e){var s=e.target.closest&&e.target.closest(".pshot");if(s){swX=e.clientX;swY=e.clientY}else swX=null});
