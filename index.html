@@ -585,7 +585,7 @@ var teams=[],nid=1,TM={},GM={},F=[],R=0,res={},logos={},tab="over",flt="all",rd=
 var BACK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>';
 function backBtn(act,lbl){return '<button class="backbtn" data-a="'+act+'" aria-label="'+(lbl||"Back")+'">'+BACK_SVG+'</button>'}
 function ld(k,d){try{var v=localStorage.getItem(okey(k));return v?JSON.parse(v):d}catch(e){return d}}
-function sv(k,v){var K=okey(k);try{localStorage.setItem(K,JSON.stringify(v))}catch(e){toast("Could not save: browser storage may be full.")}if(K.indexOf("el2627")==0)touch();}
+function sv(k,v){var K=okey(k);try{localStorage.setItem(K,JSON.stringify(v))}catch(e){toast("Could not save: browser storage may be full.")}if(K.indexOf("el2627")==0&&K!="el2627state")touch();}
 function defaults(){if(curOrg!="el"){teams=[];nid=1;return}teams=DEF.map(function(t,i){return{id:i+1,name:t[0],code:t[1],color:t[2],off:t[3],def:t[4]}});nid=DEF.length+1}
 function saveT(){sv("el2627teams",{teams:teams,nid:nid})}
 function saveR(){sv("el2627r",res)}
@@ -1601,6 +1601,26 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 
 var _skin=orgSkin;orgSkin=function(){_skin();try{postAnim()}catch(e){}};
 var _dd=drawDash;drawDash=function(){_dd();try{postAnim()}catch(e){}};
+  /* ===== Data: backup (export / import) and sync status ===== */
+var impP=null;
+function isAppKey(k){return k=="elorgs"||k=="el_meta"||k.indexOf("org:")==0||(k.indexOf("el2627")==0&&k!="el2627state"&&k!="el2627t")}
+function appKeys(){return Object.keys(localStorage).filter(isAppKey)}
+function dataCard(){var r=rawJ("el2627r",{}),t=rawJ("el2627teams",null),lg=rawJ("el2627logos2",{}),
+ st=syncOn?"Cloud sync is on for Euroleague results.":"Cloud sync is not available on this page: every device keeps its own data. Use Export and Import to move your data between devices.",
+ sm="Euroleague: "+Object.keys(r).length+" games played · "+(t&&t.teams?t.teams.length:20)+" teams · "+Object.keys(lg).length+" logos · "+orgs.length+" other competition"+(orgs.length==1?"":"s");
+ return '<div class="card gc"><div class="lh"><b>Data</b></div><p class="note" style="text-align:left;padding:0 16px 8px">'+st+'<br>'+sm+'</p>'
+ +(impP?'<p class="note" style="text-align:left;padding:0 16px 8px">Replace all data on this device with the backup from <b>'+esc(impP.date)+'</b> ('+impP.n+' items)? This cannot be undone.</p><div class="oca" style="padding:0 16px 14px"><button class="chip warn" data-od="dimpok">Replace data</button><button class="chip" data-od="dimpno">Cancel</button></div>'
+  :'<div class="oca" style="padding:0 16px 14px"><button class="chip act" data-od="dexp">Export data</button><label class="chip" for="impfile">Import data</label><input id="impfile" type="file" accept="application/json,.json" hidden></div>')+'</div>'}
+function elHint(){if(elm.start)return"";var n=Object.keys(rawJ("el2627r",{})).length;return '<p class="note">Euroleague matches appear here once it has dates (Competitions, then Euroleague, then Edit).'+(n?' '+n+' Euroleague game'+(n==1?'':'s')+' already played.':'')+'</p>'}
+var _vd=viewDash;viewDash=function(){return _vd()+dataCard()};
+var _vday=viewDay;viewDay=function(){return _vday()+elHint()};
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-od]");if(!t)return;var a=t.dataset.od;
+ if(a=="dexp"){var o={app:"el-sim",v:1,t:Date.now(),data:{}};appKeys().forEach(function(k){o.data[k]=localStorage.getItem(k)});
+  var u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"})),l=document.createElement("a");l.href=u;l.download="competitions-backup-"+today()+".json";document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove()},1000);toast("Backup downloaded ("+Object.keys(o.data).length+" items).");return}
+ if(a=="dimpno"){impP=null;draw();return}
+ if(a=="dimpok"&&impP){var d=impP.o.data;appKeys().forEach(function(k){localStorage.removeItem(k)});Object.keys(d).forEach(function(k){if(isAppKey(k)&&typeof d[k]=="string"){try{localStorage.setItem(k,d[k])}catch(x){}}});try{localStorage.setItem("el2627t",String(Date.now()))}catch(x){}impP=null;location.reload()}},true);
+document.addEventListener("change",function(e){var t=e.target;if(!t||t.id!="impfile")return;e.stopPropagation();var f=t.files&&t.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){try{var o=JSON.parse(r.result);if(!o||o.app!="el-sim"||!o.data)throw 0;impP={o:o,n:Object.keys(o.data).length,date:new Date(o.t||Date.now()).toLocaleDateString("en-GB")};draw()}catch(x){toast("This file is not a valid backup.")}};r.readAsText(f);t.value=""},true);
   draw();
   var swX=null,swY=null,swAt=0;
 document.addEventListener("pointerdown",function(e){var s=e.target.closest&&e.target.closest(".pshot");if(s){swX=e.clientX;swY=e.clientY}else swX=null});
