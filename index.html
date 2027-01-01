@@ -533,7 +533,6 @@ body.dash nav{display:none}body.dash header{padding-bottom:14px}
 .ov[data-lib],.ov[data-lib] .sh,.ov[data-cal],.ov[data-cal] .sh,.ov[data-pl],.ov[data-pl] .sh,.ov[data-ginf],.ov[data-ginf] .sh{animation:none!important}
 .chip,.dday b,.cdy,.dnav,.dtabs button,.wzt,.backbtn,.lrb{transition:transform .12s ease,background-color .2s ease,color .2s ease,opacity .2s ease}
 .chip:active,.dnav:active,.dtabs button:active,.wzt:not(.off):active,.backbtn:active,.cdy:active{transform:scale(.95)}
-.dday:active b{transform:scale(.88)}
 .mr,.lr,.oc .mgi{transition:background-color .15s ease}
 .mr:active,.lr[data-od]:active,.lrb:active,.oc .mgi:active{background:rgba(255,255,255,.06)}
 .ckx{transition:background-color .15s ease,color .15s ease}
@@ -1430,7 +1429,7 @@ function postAnim(){var m=document.getElementById("m");if(!m)return;
   if(dc){
    if(!prev&&sub.tab==null)aRise(dc.querySelectorAll(".card"));
    else if(!chg&&sub.tab!=null&&sub.tab!==dashTab)aGo(dc,ti>DTI.indexOf(sub.tab)?1:-1,56);
-   else if(!chg&&sub.date!=null&&sub.date!==mDate){var dr=mDate>sub.date?1:-1;[].forEach.call(dc.querySelectorAll(".card"),function(c){aGo(c,dr,40)});aPop(dc.querySelector(".dday.on b"))}
+   else if(!chg&&sub.date!=null&&sub.date!==mDate){var dr=mDate>sub.date?1:-1;[].forEach.call(dc.querySelectorAll(".card"),function(c){aGo(c,dr,40)})}
    else if(!chg&&sub.center!=null&&sub.center!==mCenter)aGo(dc.querySelector(".ddays"),mCenter>sub.center?1:-1,40)}}
  else if(pk=="team"){var f=m.firstElementChild,tc=aWrap(m,f,"tpc");aSub={tab:tpTab,tv:tpV};
   if(!chg&&sub.tv===tpV&&sub.tab!=null&&sub.tab!==tpTab){aGo(tc,TPI.indexOf(tpTab)>TPI.indexOf(sub.tab)?1:-1,56);var ub=m.querySelector(".mtabs button.on");if(ub&&ub.animate&&!RM){try{ub.animate([{transform:"scaleX(0)"},{transform:"none"}],{duration:250,easing:"ease-out",pseudoElement:"::after"})}catch(x){}}}}
